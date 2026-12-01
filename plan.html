@@ -616,12 +616,18 @@ function migrateFixed(key){
   /* 固定枠の時刻を変えたとき、既に作ってしまった「これから来る日」の枠を追従させる。
      一度入れた枠は seed 側では動かせない仕組みなので、ここだけ例外的に直す。
      過ぎた日は実績なので触らない。 */
+  /* 追従させるのは「自動で入れたまま一度も動かしていない枠」だけ（fixT/fixD＝入れたときの既定）。
+     本人が動かした・長さを変えた枠、複製・前日コピー・手置きの同名ブロックには触らない
+     （2026-12-01 修正。以前は名前だけで判定し、動かしたディナーを毎回 19:00 に戻していた）。 */
   if(key < dateKey(new Date())) return;
   var changed = 0;
   blocks.forEach(function(b){
-    if(b.src) return;                                   // カレンダー由来には触らない
+    if(b.src || b.fixT === undefined) return;           // カレンダー由来・自動投入でないものには触らない
+    if(b.t !== b.fixT || b.d !== b.fixD) return;        // 本人が動かした枠はそのまま
     DAILY_FIXED.forEach(function(f){
-      if(b.name === f.name && (b.t !== f.t || b.d !== f.d)){ b.t = f.t; b.d = f.d; changed++; }
+      if(b.name === f.name && (b.t !== f.t || b.d !== f.d)){
+        b.t = b.fixT = f.t; b.d = b.fixD = f.d; changed++;
+      }
     });
   });
   if(changed) localStorage.setItem(storeKey(key), JSON.stringify(blocks));
@@ -639,7 +645,7 @@ function seedDailyFixed(key){
   DAILY_FIXED.forEach(function(f){
     if(done.indexOf(f.name) !== -1) return;                            // 既に一度入れた項目
     if(blocks.some(function(b){ return b.name === f.name; })) { done.push(f.name); return; }
-    blocks.push({id:uid(), t:f.t, d:f.d, name:f.name, k:f.k, detail:""});
+    blocks.push({id:uid(), t:f.t, d:f.d, name:f.name, k:f.k, detail:"", fixT:f.t, fixD:f.d});
     done.push(f.name); added++;
   });
   try{ localStorage.setItem(mark, JSON.stringify(done)); }catch(e){}
