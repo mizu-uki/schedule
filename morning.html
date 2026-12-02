@@ -177,7 +177,7 @@
     padding:9px 12px; margin-bottom:14px; font-size:.82rem; color:var(--sub);
   }
   .sleepgoal .bed{margin-top:3px;}
-  .sleepgoal .bed b{color:var(--text);}
+  .sleepgoal .bed b, .sleepgoal .since b{color:var(--text);}
   .sleepgoal .since{margin-top:3px; font-size:.72rem; opacity:.8;}
 
   .resetbar{text-align:center; margin-top:24px;}
@@ -262,9 +262,9 @@
     <!-- 睡眠の目安。寝る時刻は ⏰ タブと同じ起床時刻から逆算する（起床を変えても追従。読めないときは最後に読めた値） -->
     <div class="sleepgoal" id="sleepGoal">
       <div>💤 自分に必要な睡眠は <b style="color:var(--text)">7.5〜8時間</b>（7時間では足りない）</div>
-      <div class="bed" id="sleepBed">起床 6:00 なら <b>22:00〜22:30</b> に寝る</div>
+      <div class="since" id="sleepBed">（起床 6:00 なら <b>22:00〜22:30</b> に寝る）</div>
       <div class="bed">🍼射精日の睡眠は、<b>8時間以上</b>を確保する</div>
-      <div class="since">2026年11月15日、最近の睡眠を振り返って決めた</div>
+      <div class="since">（2026年11月15日、最近の睡眠を振り返って決めた）</div>
     </div>
 
     <!-- 読むだけのパート（チェック項目ではない）。radio/night_heal.sh が毎晩21:00に起動・HEAL_MIN=60分で止まる（2026-11-25 本人依頼） -->
@@ -649,7 +649,7 @@
     function show(wake){
       var m=/(\d{1,2}):(\d{2})/.exec(wake||''); if(!m) return;
       var w=(+m[1])*60+(+m[2]);
-      document.getElementById('sleepBed').innerHTML='起床 '+hm(w)+' なら <b>'+hm(w-480)+'〜'+hm(w-450)+'</b> に寝る';
+      document.getElementById('sleepBed').innerHTML='（起床 '+hm(w)+' なら <b>'+hm(w-480)+'〜'+hm(w-450)+'</b> に寝る）';
     }
     var LS=window.localStorage;
     try{ show(LS.getItem('sleepWake')); }catch(e){}
