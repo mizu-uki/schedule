@@ -128,6 +128,24 @@
   .acts{display:flex;gap:8px;margin-top:12px}
   .acts .btn{flex:1;padding:8px}
   .btn.del{color:var(--danger);border-color:rgba(255,93,93,.4)}
+
+  /* ---- テンプレートの編集 ---- */
+  .side h3 .edit{float:right;background:none;border:0;color:var(--sub);font-size:11px;cursor:pointer;
+    font-family:inherit;padding:0}
+  .side h3 .edit:hover{color:var(--text)}
+  .dlg.wide{max-width:460px;max-height:88vh;display:flex;flex-direction:column}
+  .tplList{overflow-y:auto;flex:1 1 auto;min-height:0;margin:0 -4px;padding:0 4px}
+  .tplRow{border:1px solid var(--line);border-radius:9px;padding:6px;margin-bottom:6px;background:var(--bg)}
+  .tplRow .l1,.tplRow .l2{display:flex;gap:5px;align-items:center}
+  .tplRow .l2{margin-top:5px}
+  .tplRow input,.tplRow select{background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit;min-width:0}
+  .tplRow .nm{flex:1 1 auto}
+  .tplRow .du{width:52px;padding:6px;text-align:right;-moz-appearance:textfield}
+  .tplRow .du::-webkit-inner-spin-button,.tplRow .du::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .tplRow .ki{flex:1 1 auto;min-width:72px}
+  .tplRow .mini{flex:0 0 auto;padding:5px 9px}
+  .tplNote{margin:-4px 0 10px;font-size:11px;color:var(--sub);line-height:1.5}
 </style>
 </head>
 <body>
@@ -154,7 +172,7 @@
 
 <div class="wrap">
   <aside class="side" id="side">
-    <h3>テンプレート（タップで追加）</h3>
+    <h3>テンプレート（タップで追加）<button class="edit" id="tplEdit" title="テンプレートを編集">✏️ 編集</button></h3>
     <div id="tpl"></div>
     <h3 style="margin-top:12px">GOOGLEカレンダー（当日）</h3>
     <div id="gcal"><button class="chip" id="gcSetup">⚙ 連携URLを設定して取得</button></div>
@@ -195,6 +213,20 @@
     <div class="acts">
       <button class="btn" id="cfgCancel">閉じる</button>
       <button class="btn primary" id="cfgSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="tplMask">
+  <div class="dlg wide">
+    <h2>テンプレートを編集</h2>
+    <p class="tplNote" id="tplNote"></p>
+    <div class="tplList" id="tplList"></div>
+    <button class="btn" id="tplAdd" style="margin-top:4px">＋ テンプレートを追加</button>
+    <div class="acts">
+      <button class="btn ghost" id="tplReset" title="最初の13個に戻す">初期値に戻す</button>
+      <button class="btn" id="tplCancel">閉じる</button>
+      <button class="btn primary" id="tplSave">保存</button>
     </div>
   </div>
 </div>
@@ -259,7 +291,9 @@ var DAILY_FIXED = [
   {t:21*60, d:30, name:"前夜タスク", k:"f"}    // 2026-11-18 本人指定で 22:00→21:00
 ];
 
-var TEMPLATES = [
+/* テンプレートの初期値。実際に使う一覧は localStorage の "planner-templates"（画面の ✏️編集 で変える）。
+   クラウド保存（plan.json）に一緒に載り、他の端末は起動時に取り込む。 */
+var DEFAULT_TEMPLATES = [
   {name:"【G】倉庫対応", d:90, k:"k"},
   {name:"【G】出荷処理", d:30, k:"k"},
   {name:"【G】低評価レビュー返金処理", d:30, k:"k"},
@@ -274,6 +308,14 @@ var TEMPLATES = [
   {name:"ランチ", d:30, k:"f"},
   {name:"就寝準備", d:30, k:"p"}
 ];
+function loadTemplates(){
+  try{
+    var v = JSON.parse(localStorage.getItem("planner-templates") || "null");
+    if(Array.isArray(v)) return v;
+  }catch(e){}
+  return DEFAULT_TEMPLATES.slice();
+}
+var TEMPLATES = loadTemplates();
 
 /* ============ 小道具 ============ */
 function pad(n){ return (n<10?"0":"")+n; }
@@ -658,6 +700,7 @@ function shiftDate(n){
 document.getElementById("todayBtn").addEventListener("click", function(){ setDate(dateKey(new Date())); });
 document.getElementById("undo").addEventListener("click", undo);
 document.addEventListener("keydown", function(e){
+  if(document.getElementById("tplMask").classList.contains("on")) return;   // テンプレート編集中は予定を戻さない
   if((e.metaKey || e.ctrlKey) && (e.key === "z" || e.key === "Z")){ e.preventDefault(); undo(); }
 });
 document.getElementById("prev").addEventListener("click", function(){ shiftDate(-1); });
@@ -714,8 +757,10 @@ document.getElementById("seed").addEventListener("click", function(){
 /* サイドバー */
 var side = document.getElementById("side");
 document.getElementById("sideBtn").addEventListener("click", function(){ side.classList.toggle("on"); });
-(function(){
+function renderTemplates(){
   var box = document.getElementById("tpl");
+  box.innerHTML = "";
+  if(!TEMPLATES.length){ box.innerHTML = '<p style="color:var(--sub);font-size:11px;margin:0 0 6px">（なし）</p>'; }
   TEMPLATES.forEach(function(t){
     var b = document.createElement("button");
     b.className = "chip";
@@ -728,7 +773,76 @@ document.getElementById("sideBtn").addEventListener("click", function(){ side.cl
     });
     box.appendChild(b);
   });
-})();
+}
+renderTemplates();
+
+/* テンプレートの編集。
+   保存は GitHub トークンのある端末（Mac）だけ。トークンの無い端末で直しても
+   クラウドに上がらず、次に Mac が保存した版で上書きされて消えるため、編集させない。 */
+var tplMask = document.getElementById("tplMask"), tplList = document.getElementById("tplList");
+var KIND_LABEL = {k:"業務", p:"個人", f:"固定"};
+function tplRow(t){
+  var r = document.createElement("div");
+  r.className = "tplRow";
+  r.innerHTML = '<div class="l1"><input class="nm" placeholder="やること"><button class="btn del mini" title="削除">×</button></div>'+
+    '<div class="l2"><input class="du" type="number" min="5" max="600" step="5"><span style="color:var(--sub);font-size:11px">分</span>'+
+    '<select class="ki"><option value="k">業務</option><option value="p">個人</option><option value="f">固定</option></select>'+
+    '<button class="btn mini" title="上へ">↑</button><button class="btn mini" title="下へ">↓</button></div>';
+  r.querySelector(".nm").value = t.name || "";
+  r.querySelector(".du").value = t.d || 30;
+  r.querySelector(".ki").value = KIND_LABEL[t.k] ? t.k : "p";
+  var bs = r.querySelectorAll(".btn");
+  bs[0].addEventListener("click", function(){ r.remove(); });
+  bs[1].addEventListener("click", function(){ if(r.previousElementSibling) tplList.insertBefore(r, r.previousElementSibling); });
+  bs[2].addEventListener("click", function(){ if(r.nextElementSibling) tplList.insertBefore(r.nextElementSibling, r); });
+  return r;
+}
+function fillTplList(list){
+  tplList.innerHTML = "";
+  list.forEach(function(t){ tplList.appendChild(tplRow(t)); });
+}
+document.getElementById("tplEdit").addEventListener("click", function(){
+  var can = !!localStorage.getItem("ghToken");
+  document.getElementById("tplNote").textContent = can
+    ? "保存すると、クラウドにも保存され、他の端末は次に開いたときに反映されます。"
+    : "この端末にはGitHubトークンが無いので、保存してもほかの端末に届かず、次の同期で上書きされます。編集は Mac で行ってください。";
+  document.getElementById("tplSave").disabled = !can;
+  fillTplList(TEMPLATES);
+  tplMask.classList.add("on");
+});
+document.getElementById("tplAdd").addEventListener("click", function(){
+  var r = tplRow({name:"", d:30, k:"p"});
+  tplList.appendChild(r);
+  r.querySelector(".nm").focus();
+});
+document.getElementById("tplReset").addEventListener("click", function(){
+  if(confirm("最初の"+DEFAULT_TEMPLATES.length+"個に戻します（保存を押すまで確定しません）。")) fillTplList(DEFAULT_TEMPLATES);
+});
+document.getElementById("tplCancel").addEventListener("click", function(){ tplMask.classList.remove("on"); });
+document.getElementById("tplSave").addEventListener("click", function(){
+  var out = [], bad = null;
+  Array.prototype.forEach.call(tplList.children, function(r){
+    var name = r.querySelector(".nm").value.trim();
+    var d = parseInt(r.querySelector(".du").value, 10);
+    if(!name){ return; }                                   // 名前が空の行は捨てる
+    if(!(d >= 5 && d <= 600)){ bad = bad || name; return; }
+    out.push({name:name, d:d, k:r.querySelector(".ki").value});
+  });
+  if(bad){ alert("「"+bad+"」の分数は5〜600で入れてください"); return; }
+  TEMPLATES = out;
+  localStorage.setItem("planner-templates", JSON.stringify(out));
+  renderTemplates();
+  tplMask.classList.remove("on");
+  setStatus("テンプレートを保存しました（"+out.length+"個）");
+  pushPlans(true);
+});
+/* クラウドから取り込んだテンプレートを反映する（pull と起動時の両方から呼ぶ） */
+function applyCloudTemplates(j){
+  if(!j || !Array.isArray(j.templates)) return;
+  TEMPLATES = j.templates;
+  localStorage.setItem("planner-templates", JSON.stringify(j.templates));
+  renderTemplates();
+}
 
 /* Googleカレンダー取り込み（GAS中継経由・読み取り専用）
    予定は「実際の時刻そのまま」で置く。他人が絡む予定なのでこちらから動かさない前提。 */
@@ -996,7 +1110,7 @@ function pushPlans(silent){
   if(!tk){ return Promise.resolve(); }        // トークン未設定の端末（スマホ等）では自動保存しない
   tk = tk.trim();
   var stamp = new Date().toISOString();
-  var payload = JSON.stringify({updated:stamp, plans:allPlans()}, null, 1);
+  var payload = JSON.stringify({updated:stamp, plans:allPlans(), templates:TEMPLATES}, null, 1);
   setStatus(silent ? "自動保存中…" : "保存中…");
   var api = "https://api.github.com/repos/"+REPO+"/contents/"+FILE;
   var head = {Authorization:"Bearer "+tk, Accept:"application/vnd.github+json"};
@@ -1053,6 +1167,7 @@ function pullPlans(interactive){
         localStorage.setItem("planner-seeded:"+d,
           JSON.stringify(DAILY_FIXED.map(function(f){ return f.name; })));  // 読み込んだ日は固定枠を再投入しない
       });
+      applyCloudTemplates(j);
       if(curDate){ blocks = load(curDate); render(); }
       setStatus("読み込みました（"+days.length+"日分）");
     })
@@ -1106,6 +1221,7 @@ drawGrid();
         localStorage.setItem("planner-seeded:"+d,
           JSON.stringify(DAILY_FIXED.map(function(f){ return f.name; })));
       });
+      applyCloudTemplates(j);
       localStorage.setItem("planner-synced", j.updated);
       blocks = load(curDate); render();
       setStatus("クラウドから取り込みました");
