@@ -285,10 +285,11 @@ var curDate = null, editingId = null;
 /* 毎日その日を開いたときに自動で入る固定枠。
    一度入れた日は「投入済み」の印を付け、消しても復活させない（消したのは本人の判断なので）。 */
 var DAILY_FIXED = [
-  {t: 5*60+30, d:30, name:"明朝タスク", k:"f"},
+  {t: 5*60+30, d:60, name:"明朝タスク・読書", old:"明朝タスク", k:"f"},   // 2026-12-08 本人指定で改名・30→60分
   {t:12*60, d:30, name:"ランチ",     k:"f"},
   {t:19*60, d:30, name:"ディナー",   k:"f"},   // 2026-11-15 本人指定で 20:00→19:00
-  {t:21*60, d:30, name:"前夜タスク", k:"f"}    // 2026-11-18 本人指定で 22:00→21:00
+  {t:21*60, d:60, name:"前夜タスク・読書", old:"前夜タスク", k:"f"}    // 2026-11-18 本人指定で 22:00→21:00／2026-12-08 改名・30→60分
+  /* old＝改名前の名前。今日以降の日に自動で入れた旧名の枠を新しい名前へ置き換え、二重に入らないようにする */
 ];
 
 /* テンプレートの初期値。実際に使う一覧は localStorage の "planner-templates"（画面の ✏️編集 で変える）。
@@ -535,7 +536,7 @@ grid.addEventListener("click", function(e){
 
 
 /* 新しいブロックを置く位置＝「重ならない一番早い空き」。
-   末尾に足していくと前夜タスク(21:00)の後ろに積まれて使いにくいため、上から詰める。 */
+   末尾に足していくと前夜タスク・読書(21:00)の後ろに積まれて使いにくいため、上から詰める。 */
 function firstFreeSlot(dur){
   var d = Math.max(dur || 30, 5);
   var sorted = blocks.slice().sort(function(a,b){ return a.t-b.t; });
@@ -665,6 +666,9 @@ function migrateFixed(key){
   var changed = 0;
   blocks.forEach(function(b){
     if(b.src || b.fixT === undefined) return;           // カレンダー由来・自動投入でないものには触らない
+    DAILY_FIXED.forEach(function(f){                    // 改名：旧名の自動投入枠は名前だけ先に新しくする（動かした枠も名前は変える）
+      if(f.old && b.name === f.old){ b.name = f.name; changed++; }
+    });
     if(b.t !== b.fixT || b.d !== b.fixD) return;        // 本人が動かした枠はそのまま
     DAILY_FIXED.forEach(function(f){
       if(b.name === f.name && (b.t !== f.t || b.d !== f.d)){
@@ -686,7 +690,8 @@ function seedDailyFixed(key){
   var added = 0;
   DAILY_FIXED.forEach(function(f){
     if(done.indexOf(f.name) !== -1) return;                            // 既に一度入れた項目
-    if(blocks.some(function(b){ return b.name === f.name; })) { done.push(f.name); return; }
+    if(f.old && done.indexOf(f.old) !== -1){ done.push(f.name); return; }   // 旧名で入れ済み（migrateFixed が改名する）
+    if(blocks.some(function(b){ return b.name === f.name || (f.old && b.name === f.old); })) { done.push(f.name); return; }
     blocks.push({id:uid(), t:f.t, d:f.d, name:f.name, k:f.k, detail:"", fixT:f.t, fixD:f.d});
     done.push(f.name); added++;
   });
