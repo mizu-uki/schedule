@@ -185,17 +185,18 @@
   /* 起床時刻シミュレーター（睡眠の枠の下。2026-12-10） */
   .wakesim{
     border:1px solid var(--line); border-radius:12px;
-    padding:10px 12px; margin-bottom:14px; font-size:.85rem; color:var(--sub);
+    padding:10px 10px; margin-bottom:14px; font-size:.85rem; color:var(--sub);
   }
   .wakesim .wttl{font-weight:700; color:var(--text); margin-bottom:8px;}
-  .wakesim .wrow{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;}
-  .wakesim label{display:flex; align-items:center; gap:6px;}
+  .wakesim .wrow{display:flex; flex-wrap:nowrap; gap:6px; align-items:center; white-space:nowrap; font-size:.8rem;}
+  .wakesim label{display:flex; align-items:center; gap:3px;}
   .wakesim input, .wakesim select{
     background:var(--card); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:5px 6px; font-size:.95rem;
+    border-radius:8px; padding:3px 2px; font-size:.85rem;
   }
-  .wakesim .wout{margin-top:10px; font-size:1rem; color:var(--text);}
-  .wakesim .wout b{font-size:1.4rem; color:var(--pink); margin-left:4px;}
+  .wakesim input::-webkit-calendar-picker-indicator{display:none;}
+  .wakesim .wout{margin-left:auto; color:var(--text);}
+  .wakesim .wout b{font-size:1.15rem; color:var(--pink); margin-left:2px;}
 
   .resetbar{text-align:center; margin-top:24px;}
   .reset{
@@ -291,8 +292,8 @@
       <div class="wrow">
         <label>就寝<input type="time" id="wsBed" value="23:00"></label>
         <label>睡眠<select id="wsH"></select>時間<select id="wsM"></select>分</label>
+        <span class="wout">→起床<b id="wsWake">6:45</b></span>
       </div>
-      <div class="wout">起床 <b id="wsWake">6:45</b></div>
     </div>
 
     <!-- 読むだけのパート（チェック項目ではない）。radio/night_heal.sh が毎晩21:00に起動・HEAL_MIN=60分で止まる（2026-11-25 本人依頼） -->
