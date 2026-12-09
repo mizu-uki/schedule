@@ -201,11 +201,10 @@
     -webkit-appearance:none; appearance:none; background:transparent; border:0; padding:0; margin:0;
     color:var(--text); font:inherit; text-align:center; cursor:pointer; min-width:0;
   }
-  .wakesim input{width:3.2em;}
   .wakesim select{text-align-last:center;}
-  .wakesim input::-webkit-calendar-picker-indicator{display:none;}
   .wakesim input:focus, .wakesim select:focus{outline:none;}
   .wakesim .wcell:focus-within{border-color:var(--sub);}
+  .wakesim .wcolon{margin:0 1px;}
   .wakesim .wop{color:var(--sub); font-size:1rem; font-weight:700;}
   .wakesim .wcell.out{border-color:var(--pink); background:transparent;}
   .wakesim .wcell.out .wval{color:var(--pink); font-size:1.45rem;}
@@ -310,7 +309,7 @@
     <div class="wakesim" id="wakeSim">
       <div class="wttl">⏰ 起床時刻シミュレーター</div>
       <div class="wgrid">
-        <label class="wcell"><span class="wlab">就寝</span><span class="wval"><input type="time" id="wsBed" value="23:00"></span></label>
+        <label class="wcell"><span class="wlab">就寝</span><span class="wval"><select id="wsBH" aria-label="就寝（時）"></select><span class="wcolon">:</span><select id="wsBM" aria-label="就寝（分）"></select></span></label>
         <span class="wop">＋</span>
         <div class="wcell"><span class="wlab">睡眠</span><span class="wval"><select id="wsH" aria-label="睡眠（時間）"></select><small>時間</small><select id="wsM" aria-label="睡眠（分）"></select><small>分</small></span></div>
         <span class="wop eq">＝</span>
@@ -725,18 +724,22 @@
 
   // 起床時刻シミュレーター：就寝＋睡眠時間＝起床（日付をまたいでも 24h で折り返す）
   (function(){
-    var bed=document.getElementById('wsBed'), h=document.getElementById('wsH'), m=document.getElementById('wsM'), out=document.getElementById('wsWake');
-    if(!bed||!h||!m||!out) return;
-    var i; for(i=4;i<=10;i++) h.add(new Option(i,i)); for(i=0;i<60;i+=5) m.add(new Option(('0'+i).slice(-2),i));
-    h.value='7'; m.value='45';
-    try{ var sv=JSON.parse(localStorage.getItem('wakeSim')||'null'); if(sv){ if(sv.b) bed.value=sv.b; if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; } }catch(e){}
+    // 就寝も睡眠と同じプルダウン（時・分。分は5分刻み）。時は夜から並べる（18→23→0→17）
+    var bh=document.getElementById('wsBH'), bm=document.getElementById('wsBM'), h=document.getElementById('wsH'), m=document.getElementById('wsM'), out=document.getElementById('wsWake');
+    if(!bh||!bm||!h||!m||!out) return;
+    var i; for(i=0;i<24;i++){ var v=(i+18)%24; bh.add(new Option(v,v)); }
+    for(i=0;i<60;i+=5) bm.add(new Option(('0'+i).slice(-2),i));
+    for(i=4;i<=10;i++) h.add(new Option(i,i)); for(i=0;i<60;i+=5) m.add(new Option(('0'+i).slice(-2),i));
+    bh.value='23'; bm.value='0'; h.value='7'; m.value='45';
+    try{ var sv=JSON.parse(localStorage.getItem('wakeSim')||'null'); if(sv){
+      var t=/^(\d{1,2}):(\d{2})/.exec(sv.b||''); if(t){ bh.value=String(+t[1]); bm.value=String(+t[2]-(+t[2]%5)); }
+      if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; } }catch(e){}
     function calc(){
-      var t=/^(\d{1,2}):(\d{2})/.exec(bed.value||''); if(!t){ out.textContent='—'; return; }
-      var w=(+t[1]*60 + +t[2] + (+h.value)*60 + (+m.value)) % 1440;
+      var w=((+bh.value)*60 + (+bm.value) + (+h.value)*60 + (+m.value)) % 1440;
       out.textContent=Math.floor(w/60)+':'+('0'+(w%60)).slice(-2);
-      try{ localStorage.setItem('wakeSim', JSON.stringify({b:bed.value,h:h.value,m:m.value})); }catch(e){}
+      try{ localStorage.setItem('wakeSim', JSON.stringify({b:bh.value+':'+('0'+bm.value).slice(-2),h:h.value,m:m.value})); }catch(e){}
     }
-    bed.addEventListener('input',calc); bed.addEventListener('change',calc); h.addEventListener('change',calc); m.addEventListener('change',calc);
+    [bh,bm,h,m].forEach(function(e){ e.addEventListener('change',calc); });
     calc();
   })();
 
