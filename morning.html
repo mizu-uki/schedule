@@ -205,9 +205,13 @@
   .wakesim input:focus, .wakesim select:focus{outline:none;}
   .wakesim .wcell:focus-within{border-color:var(--sub);}
   .wakesim .wcolon{margin:0 1px;}
+  /* 時は1桁でも「:」に寄せる（選択肢の幅は2桁ぶん取られるので右寄せ）、分は左寄せ */
+  .wakesim #wsBH, .wakesim #wsWH{text-align:right; text-align-last:right;}
+  .wakesim #wsBM, .wakesim #wsWM{text-align:left; text-align-last:left;}
   .wakesim .wop{color:var(--sub); font-size:1rem; font-weight:700;}
   .wakesim .wcell.out{border-color:var(--pink); background:transparent;}
   .wakesim .wcell.out .wval{color:var(--pink); font-size:1.45rem;}
+  .wakesim .wcell.out select{color:var(--pink);}
   /* スマホ幅は2段：上に 就寝＋睡眠、下に起床を横いっぱいで（2026-12-10 本人「2行になってもいい」） */
   @media (max-width:480px){
     .wakesim .wgrid{grid-template-columns:1fr auto 1.3fr; row-gap:8px;}
@@ -313,7 +317,7 @@
         <span class="wop">＋</span>
         <div class="wcell"><span class="wlab">睡眠</span><span class="wval"><select id="wsH" aria-label="睡眠（時間）"></select><small>時間</small><select id="wsM" aria-label="睡眠（分）"></select><small>分</small></span></div>
         <span class="wop eq">＝</span>
-        <div class="wcell out"><span class="wlab">起床</span><span class="wval" id="wsWake">6:45</span></div>
+        <label class="wcell out"><span class="wlab">起床</span><span class="wval" id="wsWake"><select id="wsWH" aria-label="起床（時）"></select><span class="wcolon">:</span><select id="wsWM" aria-label="起床（分）"></select></span></label>
       </div>
     </div>
 
@@ -722,25 +726,33 @@
       }).catch(function(){});
   })();
 
-  // 起床時刻シミュレーター：就寝＋睡眠時間＝起床（日付をまたいでも 24h で折り返す）
+  // 起床時刻シミュレーター：就寝＋睡眠＝起床。起床を変えたら就寝を逆算（日付をまたいでも 24h で折り返す）
+  // 睡眠時間を変えたときは、最後に触った側（就寝か起床）を据え置いてもう片方を動かす
   (function(){
-    // 就寝も睡眠と同じプルダウン（時・分。分は5分刻み）。時は夜から並べる（18→23→0→17）
-    var bh=document.getElementById('wsBH'), bm=document.getElementById('wsBM'), h=document.getElementById('wsH'), m=document.getElementById('wsM'), out=document.getElementById('wsWake');
-    if(!bh||!bm||!h||!m||!out) return;
-    var i; for(i=0;i<24;i++){ var v=(i+18)%24; bh.add(new Option(v,v)); }
-    for(i=0;i<60;i+=5) bm.add(new Option(('0'+i).slice(-2),i));
-    for(i=4;i<=10;i++) h.add(new Option(i,i)); for(i=0;i<60;i+=5) m.add(new Option(('0'+i).slice(-2),i));
+    var bh=document.getElementById('wsBH'), bm=document.getElementById('wsBM'), h=document.getElementById('wsH'), m=document.getElementById('wsM'),
+        wh=document.getElementById('wsWH'), wm=document.getElementById('wsWM');
+    if(!bh||!bm||!h||!m||!wh||!wm) return;
+    var i, mins=function(sel){ for(var k=0;k<60;k+=5) sel.add(new Option(('0'+k).slice(-2),k)); };
+    for(i=0;i<24;i++){ var v=(i+18)%24; bh.add(new Option(v,v)); }   // 就寝の時は夜から（18→17）
+    for(i=0;i<24;i++){ var u=(i+3)%24; wh.add(new Option(u,u)); }    // 起床の時は明け方から（3→2）
+    mins(bm); mins(wm);
+    for(i=4;i<=10;i++) h.add(new Option(i,i)); mins(m);
+    var anchor='bed';
     bh.value='23'; bm.value='0'; h.value='7'; m.value='45';
     try{ var sv=JSON.parse(localStorage.getItem('wakeSim')||'null'); if(sv){
       var t=/^(\d{1,2}):(\d{2})/.exec(sv.b||''); if(t){ bh.value=String(+t[1]); bm.value=String(+t[2]-(+t[2]%5)); }
-      if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; } }catch(e){}
+      if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; if(sv.a==='wake') anchor='wake'; } }catch(e){}
+    function set(hs,ms,x){ x=((x%1440)+1440)%1440; hs.value=String(Math.floor(x/60)); ms.value=String(x%60); }
     function calc(){
-      var w=((+bh.value)*60 + (+bm.value) + (+h.value)*60 + (+m.value)) % 1440;
-      out.textContent=Math.floor(w/60)+':'+('0'+(w%60)).slice(-2);
-      try{ localStorage.setItem('wakeSim', JSON.stringify({b:bh.value+':'+('0'+bm.value).slice(-2),h:h.value,m:m.value})); }catch(e){}
+      var slp=(+h.value)*60 + (+m.value);
+      if(anchor==='wake') set(bh,bm,(+wh.value)*60 + (+wm.value) - slp);
+      else set(wh,wm,(+bh.value)*60 + (+bm.value) + slp);
+      try{ localStorage.setItem('wakeSim', JSON.stringify({b:bh.value+':'+('0'+bm.value).slice(-2),h:h.value,m:m.value,a:anchor})); }catch(e){}
     }
-    [bh,bm,h,m].forEach(function(e){ e.addEventListener('change',calc); });
-    calc();
+    [bh,bm].forEach(function(e){ e.addEventListener('change',function(){ anchor='bed'; calc(); }); });
+    [wh,wm].forEach(function(e){ e.addEventListener('change',function(){ anchor='wake'; calc(); }); });
+    [h,m].forEach(function(e){ e.addEventListener('change',calc); });
+    anchor==='wake' ? (function(){ var a=anchor; anchor='bed'; calc(); anchor=a; })() : calc();
   })();
 
   // ストレッチ枠の開閉を覚えておく（既定は閉じたまま）
