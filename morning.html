@@ -179,6 +179,23 @@
   .sleepgoal .bed{margin-top:3px;}
   .sleepgoal .bed b, .sleepgoal .since b{color:var(--text);}
   .sleepgoal .since{margin-top:3px; font-size:.72rem; opacity:.8;}
+  .sleepgoal .base{margin-bottom:4px; color:var(--text); font-weight:700;}
+  .sleepgoal .base b{color:var(--pink);}
+
+  /* 起床時刻シミュレーター（睡眠の枠の下。2026-12-10） */
+  .wakesim{
+    border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; margin-bottom:14px; font-size:.85rem; color:var(--sub);
+  }
+  .wakesim .wttl{font-weight:700; color:var(--text); margin-bottom:8px;}
+  .wakesim .wrow{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;}
+  .wakesim label{display:flex; align-items:center; gap:6px;}
+  .wakesim input, .wakesim select{
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:5px 6px; font-size:.95rem;
+  }
+  .wakesim .wout{margin-top:10px; font-size:1rem; color:var(--text);}
+  .wakesim .wout b{font-size:1.4rem; color:var(--pink); margin-left:4px;}
 
   .resetbar{text-align:center; margin-top:24px;}
   .reset{
@@ -261,10 +278,21 @@
 
     <!-- 睡眠の目安。寝る時刻は ⏰ タブと同じ起床時刻から逆算する（起床を変えても追従。読めないときは最後に読めた値） -->
     <div class="sleepgoal" id="sleepGoal">
+      <div class="base">【基本の睡眠時間：<b>7時間45分</b>】</div>
       <div>💤 自分に必要な睡眠は <b style="color:var(--text)">7.5〜8時間</b>（7時間では足りない）</div>
       <div class="bed">🍼射精日の睡眠は、<b>7.5時間以上</b>の確保マスト</div>
       <div class="since"><span id="sleepBed">※起床 6:00 なら <b>22:00〜22:30</b> に寝る</span>　※2026年11月15日、最近の睡眠を振り返って決めた</div>
       <div class="since">※射精 &amp; 寝不足 は最悪なコンディションなので注意</div>
+    </div>
+
+    <!-- 起床時刻シミュレーター（2026-12-10 本人依頼。就寝時刻＋睡眠時間→起床時刻。入力は端末ごとに覚える） -->
+    <div class="wakesim" id="wakeSim">
+      <div class="wttl">⏰ 起床時刻シミュレーター</div>
+      <div class="wrow">
+        <label>就寝<input type="time" id="wsBed" value="23:00"></label>
+        <label>睡眠<select id="wsH"></select>時間<select id="wsM"></select>分</label>
+      </div>
+      <div class="wout">起床 <b id="wsWake">6:45</b></div>
     </div>
 
     <!-- 読むだけのパート（チェック項目ではない）。radio/night_heal.sh が毎晩21:00に起動・HEAL_MIN=60分で止まる（2026-11-25 本人依頼） -->
@@ -670,6 +698,23 @@
         var a=d&&d.ok&&d.status&&d.status['起床（目覚まし）'];
         if(a && /\d{1,2}:\d{2}/.test(a)){ LS.setItem('sleepWake',a); show(a); }
       }).catch(function(){});
+  })();
+
+  // 起床時刻シミュレーター：就寝＋睡眠時間＝起床（日付をまたいでも 24h で折り返す）
+  (function(){
+    var bed=document.getElementById('wsBed'), h=document.getElementById('wsH'), m=document.getElementById('wsM'), out=document.getElementById('wsWake');
+    if(!bed||!h||!m||!out) return;
+    var i; for(i=4;i<=10;i++) h.add(new Option(i,i)); for(i=0;i<60;i+=5) m.add(new Option(('0'+i).slice(-2),i));
+    h.value='7'; m.value='45';
+    try{ var sv=JSON.parse(localStorage.getItem('wakeSim')||'null'); if(sv){ if(sv.b) bed.value=sv.b; if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; } }catch(e){}
+    function calc(){
+      var t=/^(\d{1,2}):(\d{2})/.exec(bed.value||''); if(!t){ out.textContent='—'; return; }
+      var w=(+t[1]*60 + +t[2] + (+h.value)*60 + (+m.value)) % 1440;
+      out.textContent=Math.floor(w/60)+':'+('0'+(w%60)).slice(-2);
+      try{ localStorage.setItem('wakeSim', JSON.stringify({b:bed.value,h:h.value,m:m.value})); }catch(e){}
+    }
+    bed.addEventListener('input',calc); bed.addEventListener('change',calc); h.addEventListener('change',calc); m.addEventListener('change',calc);
+    calc();
   })();
 
   // ストレッチ枠の開閉を覚えておく（既定は閉じたまま）
