@@ -265,6 +265,9 @@
   .fc-dots{font-size:.8rem; color:var(--green); font-weight:700; margin-top:5px;}
   .fc-dots span{letter-spacing:.15em; margin-right:6px;}
   /* 発声トレーニング（読み物の手順） */
+  .vt-item{display:block;}
+  .vt-item #voiceFold{margin:0;}
+  .vt-item #voiceFold>summary.ttl{margin:0;}
   .vt-min{font-size:.74rem; color:var(--sub); margin-left:8px; font-weight:600;}
   .vt-sec{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0;}
   .vt-h{font-size:.9rem; font-weight:700; color:var(--pink); margin-bottom:5px;}
@@ -1057,7 +1060,9 @@
     {acct:'TBS CROSS DIG with Bloomberg', id:'LJJ3HjVDIog', start:22*60+40,
      title:'【首・肩・腰を一気に改善するストレッチ】人間はデスクワークに向いてない／ストレートネック・スマホ首は必然「頸椎は人体の設計ミス」フィジカルトレーナー・中野ジェームズ修一【Human Insight】'},
     {acct:'Yuki Kawashima', id:'ecjw_k5_3MM', start:60+58,
-     title:'sub)【本気Ver】" まぶた " の脂肪を燃やす『 眉毛運動〜10分〜 』'}
+     title:'sub)【本気Ver】" まぶた " の脂肪を燃やす『 眉毛運動〜10分〜 』'},
+    // 4番目は動画ではなく、下の「発声トレーニング」の読み物の枠をそのまま行にする（2026-12-11 本人依頼）
+    {voice:true, label:'発声トレーニング'}
   ];
   (function(){
     var box=document.getElementById('stList');
@@ -1110,6 +1115,10 @@
       if(st.idx>=N) st.idx=0;
       st.round=st.round||1;
       var today=dayKey();
+      // 発声トレーニングの枠（#voiceFold）を元の場所から外し、4番目の行の中へ毎回つけ直す
+      var voiceFold=document.getElementById('voiceFold'), voiceBlock=document.getElementById('voiceBlock');
+      if(voiceBlock && voiceFold){ voiceBlock.parentNode.removeChild(voiceBlock); }
+      function lbl(i){ return FACE_ITEMS[i].label || (i+1)+'本目'; }
       function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
       // 前の日までに3回そろっていたら次の動画へ
       if(st.done.length>=D && st.done.indexOf(today)<0){
@@ -1117,11 +1126,11 @@
       }
       function draw(){
         fbox.innerHTML='';
-        var n=st.done.length, doneToday=st.done.indexOf(today)>=0, no=(st.idx+1)+'本目';
+        var n=st.done.length, doneToday=st.done.indexOf(today)>=0, no=lbl(st.idx);
         var pre=st.round>1 ? st.round+'周目・' : '';
         var sl=document.createElement('div'); sl.className='fc-status';
         if(doneToday && n>=D){
-          sl.textContent='🎉 '+pre+no+'の'+D+'日分クリア！ 明日から'+(st.idx+1<N ? (st.idx+2)+'本目' : '1本目（次の周）')+'に進みます';
+          sl.textContent='🎉 '+pre+no+'の'+D+'日分クリア！ 明日から'+(st.idx+1<N ? lbl(st.idx+1) : '1本目（次の周）')+'に進みます';
         }else if(doneToday){
           sl.textContent='✓ 今日の分は完了（'+pre+no+' '+n+'/'+D+'日）。また明日';
         }else{
@@ -1132,7 +1141,16 @@
         FACE_ITEMS.forEach(function(v,i){
           var row=document.createElement('div');
           row.className='fc-row '+(i===st.idx ? 'fc-now' : (i<st.idx ? 'fc-past' : 'fc-next'));
-          var left, c=card(v), body=c.querySelector('.st-body');
+          var left, c, body;
+          if(v.voice){
+            // 動画カードと同じ見た目の箱に、開閉する読み物をそのまま入れる
+            c=document.createElement('div'); c.className='st-item vt-item';
+            body=document.createElement('div'); body.className='st-body';
+            if(voiceFold) body.appendChild(voiceFold);
+            c.appendChild(body);
+          }else{
+            c=card(v); body=c.querySelector('.st-body');
+          }
           if(i===st.idx){
             left=document.createElement('button'); left.type='button';
             left.className='fc-chk'+(doneToday?' on':'');
