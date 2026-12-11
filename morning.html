@@ -247,7 +247,7 @@
   .st-pin .st-name{font-size:.9rem;}
   .st-badge{display:inline-block; background:#3a2d52; color:#c8b3f0; font-size:.68rem;
     font-weight:700; padding:2px 9px; border-radius:20px; margin-bottom:7px;}
-  /* 表情筋。1本を3日やったら次へ（✓の回数で進む。休んだ日があってもずれない） */
+  /* 表情筋。1本を FACE_DAYS 日やったら次へ（✓の回数で進む。休んだ日があってもずれない） */
   .fc-sum{font-size:.74rem; color:var(--green); margin-left:8px; font-weight:700;}
   .fc-status{font-size:.84rem; margin:4px 2px 10px; padding:8px 11px; border-radius:8px;
     background:var(--card2); border-left:3px solid var(--green); color:var(--text); line-height:1.5;}
@@ -264,6 +264,19 @@
     padding:2px 9px; border-radius:20px; margin:0 4px 7px 0;}
   .fc-dots{font-size:.8rem; color:var(--green); font-weight:700; margin-top:5px;}
   .fc-dots span{letter-spacing:.15em; margin-right:6px;}
+  /* 発声トレーニング（読み物の手順） */
+  .vt-min{font-size:.74rem; color:var(--sub); margin-left:8px; font-weight:600;}
+  .vt-sec{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0;}
+  .vt-h{font-size:.9rem; font-weight:700; color:var(--pink); margin-bottom:5px;}
+  .vt-t{display:inline-block; font-size:.7rem; font-weight:700; color:var(--amber); background:#3a3220;
+    padding:1px 8px; border-radius:20px; margin-left:8px; vertical-align:1px;}
+  .vt ul{margin:0; padding-left:1.1em;}
+  .vt li{font-size:.86rem; line-height:1.6; margin:2px 0;}
+  .vt li.vt-plus{list-style:none; margin-left:-1.1em; color:var(--sub);}
+  .vt-sub{font-size:.76rem; color:var(--accent); font-weight:700; margin:8px 0 3px;}
+  .vt-ex{font-size:.95rem; font-weight:700; letter-spacing:.06em; line-height:1.8; margin:3px 0 4px;}
+  .vt-link{display:block; text-align:center; margin-top:10px; padding:10px; border-radius:10px;
+    background:#3a2440; color:#f5b8dc; font-weight:700; font-size:.86rem; text-decoration:none;}
 </style>
 </head>
 <body>
@@ -599,6 +612,66 @@
       </details>
     </div>
 
+    <!-- 発声トレーニング（ボイトレ）。動画ではなく手順の読み物。既定は畳む（2026-12-11 本人依頼） -->
+    <div class="block" id="voiceBlock">
+      <details class="fold" id="voiceFold">
+      <summary class="ttl">👄 発声トレーニング<span class="vt-min">15分程度</span></summary>
+      <div class="vt">
+        <div class="vt-sec"><div class="vt-h">表情筋の体操（ほぐす）<span class="vt-t">2分</span></div>
+          <ul>
+            <li>全体に大きく広げる、中心にすぼめる</li>
+            <li>口周りを左右5周ずつ回す</li>
+            <li>「い」と「う」の口の形を繰り返す（声に出して）<br><span class="vt-ex">ウイスキー</span></li>
+            <li class="vt-plus">＋ 眉周りの筋肉を動かす</li>
+            <li class="vt-plus">＋ 目元の筋肉を動かす</li>
+            <li class="vt-plus">＋ 顔風船トレーニング</li>
+          </ul></div>
+
+        <div class="vt-sec"><div class="vt-h">舌<span class="vt-t">1分</span></div>
+          <ul>
+            <li>イの口で舌を左右に動かす<span class="vt-t">30秒</span></li>
+            <li>アの口でアッカンベーのように出したり引っ込めたりする<span class="vt-t">30秒</span></li>
+            <li>舌の筋肉をほぐす。左右から押す</li>
+          </ul></div>
+
+        <div class="vt-sec"><div class="vt-h">喉<span class="vt-t">1分</span></div>
+          <ul>
+            <li>あくびの時の動作<span class="vt-t">30秒</span></li>
+            <li>リップロール<span class="vt-t">30秒</span></li>
+          </ul></div>
+
+        <div class="vt-sec"><div class="vt-h">呼吸（ブレス）</div>
+          <ul>
+            <li>ロングブレス：スーッと吐ききる → 3秒キープ → 自然に空気を入れる<span class="vt-t">×3セット</span></li>
+            <li>スタッカート：120〜150bpm で繰り返す<span class="vt-t">1分／インターバル30秒 ×2セット</span></li>
+          </ul></div>
+
+        <div class="vt-sec"><div class="vt-h">共鳴練習<span class="vt-t">1分</span></div>
+          <ul>
+            <li>胸、喉、鼻</li>
+            <li>ハミング（喉を開いて）</li>
+          </ul></div>
+
+        <div class="vt-sec"><div class="vt-h">印象いい音階の確認</div>
+          <div class="vt-ex">ラ♯　ド♯</div></div>
+
+        <div class="vt-sec"><div class="vt-h">滑舌</div>
+          <div class="vt-sub">メトロノーム bpm140（125、135）</div>
+          <div class="vt-ex">ラナ　ラタ　ラネ　リナ　レナ　レニ<br>ラヌ　ラノ　リヌ　レヌ　レノ</div>
+          <div class="vt-sub">bpm90</div>
+          <div class="vt-ex">アカサタナハマヤラ<br>（濁音で）ア、ガ、ザ、ダ、ナ、ハ・バ・パ、マ、ヤ、ラ</div>
+          <ul>
+            <li>ガ行のゲ</li>
+            <li>マ行</li>
+            <li>ヤ行：エヨヤヨ（ヨがオにならないように）</li>
+          </ul>
+          <div class="vt-ex">ふる栗の木のふる切り口</div>
+          <a class="vt-link" href="http://voice-actor.link/practice/uirou1/" target="_blank" rel="noopener">📜 外郎売（ういろううり）を開く</a>
+        </div>
+      </div>
+      </details>
+    </div>
+
     <!-- 柔軟・ストレッチ。既定は畳んだ状態で毎日表示する -->
     <div class="block" id="stretchBlock" style="display:none;">
       <!-- 稼働が少ないので既定は畳んでおく。開いた状態は端末に記憶する -->
@@ -781,11 +854,12 @@
   })();
 
   // ストレッチ枠・表情筋枠の開閉を覚えておく
-  [['stretchFold','stretchOpen'],['faceFold','faceOpen']].forEach(function(p){
+  // 3つ目は既定で開くか（発声トレーニングは読み物なので既定は畳む）
+  [['stretchFold','stretchOpen',true],['faceFold','faceOpen',true],['voiceFold','voiceOpen',false]].forEach(function(p){
     var f = document.getElementById(p[0]);
     if(!f) return;
     // 専用タブに出したので既定は開いた状態。閉じたい人は畳めば覚える
-    try{ f.open = localStorage.getItem(p[1]) !== '0'; }catch(e){ f.open = true; }
+    try{ var v=localStorage.getItem(p[1]); f.open = v===null ? p[2] : v==='1'; }catch(e){ f.open = p[2]; }
     f.addEventListener('toggle', function(){
       try{ localStorage.setItem(p[1], f.open ? '1' : '0'); }catch(e){}
     });
@@ -975,6 +1049,7 @@
        title:'【5分】ボールひとつで超ラク！背中〜お尻のコリをほぐす簡単ストレッチ'}
     ]}
   ];
+  var FACE_DAYS = 2;   // 1本を何日やったら次へ進むか（2026-12-11 に3日→2日）
   /* 表情筋の動画。start は再生を始める秒（YouTube の &t= に渡す）。並びは本人の指定どおり */
   var FACE_ITEMS = [
     {acct:'fitness&beauty YOLO', id:'1SjRtZHEH2g', start:53,
@@ -1023,10 +1098,10 @@
 
     /* 表情筋の進み方。日付ではなく✓の回数で進める（休んだ日があっても動画を飛ばさない）。
        ・今やる1本にだけ左に✓ボタン。1日1回（4:00 区切り）
-       ・3回そろったら、翌日（4:00 以降）に開いたとき次の動画へ。最後まで行ったら1本目に戻って周回を数える
+       ・FACE_DAYS 回そろったら、翌日（4:00 以降）に開いたとき次の動画へ。最後まで行ったら1本目に戻って周回を数える
        ・保存は端末の localStorage 'faceProgress' = {idx, done:[日付], round} */
     function renderFace(){
-      var KEYF='faceProgress', N=FACE_ITEMS.length;
+      var KEYF='faceProgress', N=FACE_ITEMS.length, D=FACE_DAYS;
       function dayKey(){ var x=new Date(); if(x.getHours()<4) x.setDate(x.getDate()-1);
         return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); }
       var st=null;
@@ -1037,7 +1112,7 @@
       var today=dayKey();
       function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
       // 前の日までに3回そろっていたら次の動画へ
-      if(st.done.length>=3 && st.done.indexOf(today)<0){
+      if(st.done.length>=D && st.done.indexOf(today)<0){
         st.idx=(st.idx+1)%N; if(st.idx===0) st.round++; st.done=[]; save();
       }
       function draw(){
@@ -1045,15 +1120,15 @@
         var n=st.done.length, doneToday=st.done.indexOf(today)>=0, no=(st.idx+1)+'本目';
         var pre=st.round>1 ? st.round+'周目・' : '';
         var sl=document.createElement('div'); sl.className='fc-status';
-        if(doneToday && n>=3){
-          sl.textContent='🎉 '+pre+no+'の3日分クリア！ 明日から'+(st.idx+1<N ? (st.idx+2)+'本目' : '1本目（次の周）')+'に進みます';
+        if(doneToday && n>=D){
+          sl.textContent='🎉 '+pre+no+'の'+D+'日分クリア！ 明日から'+(st.idx+1<N ? (st.idx+2)+'本目' : '1本目（次の周）')+'に進みます';
         }else if(doneToday){
-          sl.textContent='✓ 今日の分は完了（'+pre+no+' '+n+'/3日）。また明日';
+          sl.textContent='✓ 今日の分は完了（'+pre+no+' '+n+'/'+D+'日）。また明日';
         }else{
           sl.textContent='今日は '+pre+no+'の '+(n+1)+'日目。終わったら左の □ をタップ';
         }
         fbox.appendChild(sl);
-        document.getElementById('faceSum').textContent = pre+no+' '+n+'/3'+(doneToday?' ✓':'');
+        document.getElementById('faceSum').textContent = pre+no+' '+n+'/'+D+(doneToday?' ✓':'');
         FACE_ITEMS.forEach(function(v,i){
           var row=document.createElement('div');
           row.className='fc-row '+(i===st.idx ? 'fc-now' : (i<st.idx ? 'fc-past' : 'fc-next'));
@@ -1071,8 +1146,8 @@
             var tb=document.createElement('div'); tb.className='fc-today'; tb.textContent='今日はこれ';
             body.insertBefore(tb, body.firstChild);
             var d=document.createElement('div'); d.className='fc-dots';
-            var s=document.createElement('span'); s.textContent=[0,1,2].map(function(k){ return k<n?'●':'○'; }).join('');
-            d.appendChild(s); d.appendChild(document.createTextNode(n+'/3日'));
+            var s=document.createElement('span'); s.textContent=Array.apply(null,Array(D)).map(function(_,k){ return k<n?'●':'○'; }).join('');
+            d.appendChild(s); d.appendChild(document.createTextNode(n+'/'+D+'日'));
             body.appendChild(d);
           }else{
             left=document.createElement('div'); left.className='fc-num';
