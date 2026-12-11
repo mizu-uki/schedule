@@ -574,6 +574,14 @@
   <!-- ========== ストレッチ（タブ帯の🧘） ==========
        前夜の中に置くと毎晩スクロールで通り過ぎるだけだったので、独立したタブに出した。 -->
   <section id="stretch">
+    <!-- 表情筋。ストレッチの上に置く。動画は指定の時刻から再生する（2026-12-11 本人依頼） -->
+    <div class="block" id="faceBlock">
+      <details class="fold" id="faceFold">
+      <summary class="ttl">😊 表情筋</summary>
+      <div id="faceList"></div>
+      </details>
+    </div>
+
     <!-- 柔軟・ストレッチ。既定は畳んだ状態で毎日表示する -->
     <div class="block" id="stretchBlock" style="display:none;">
       <!-- 稼働が少ないので既定は畳んでおく。開いた状態は端末に記憶する -->
@@ -755,16 +763,16 @@
     anchor==='wake' ? (function(){ var a=anchor; anchor='bed'; calc(); anchor=a; })() : calc();
   })();
 
-  // ストレッチ枠の開閉を覚えておく（既定は閉じたまま）
-  (function(){
-    var f = document.getElementById('stretchFold');
+  // ストレッチ枠・表情筋枠の開閉を覚えておく
+  [['stretchFold','stretchOpen'],['faceFold','faceOpen']].forEach(function(p){
+    var f = document.getElementById(p[0]);
     if(!f) return;
     // 専用タブに出したので既定は開いた状態。閉じたい人は畳めば覚える
-    try{ f.open = localStorage.getItem('stretchOpen') !== '0'; }catch(e){ f.open = true; }
+    try{ f.open = localStorage.getItem(p[1]) !== '0'; }catch(e){ f.open = true; }
     f.addEventListener('toggle', function(){
-      try{ localStorage.setItem('stretchOpen', f.open ? '1' : '0'); }catch(e){}
+      try{ localStorage.setItem(p[1], f.open ? '1' : '0'); }catch(e){}
     });
-  })();
+  });
 
   // タブ切替
   /* 「4つまとめて開く」。天気・カレンダー・Todoist を新しいタブで開き、最後に明朝タブへ切り替える。
@@ -950,14 +958,24 @@
        title:'【5分】ボールひとつで超ラク！背中〜お尻のコリをほぐす簡単ストレッチ'}
     ]}
   ];
+  /* 表情筋の動画。start は再生を始める秒（YouTube の &t= に渡す）。並びは本人の指定どおり */
+  var FACE_ITEMS = [
+    {acct:'fitness&beauty YOLO', id:'1SjRtZHEH2g', start:53,
+     title:'【1回でも効果抜群】笑顔が最高に輝く、表情筋トレーニング総まとめ！'},
+    {acct:'TBS CROSS DIG with Bloomberg', id:'LJJ3HjVDIog', start:22*60+40,
+     title:'【首・肩・腰を一気に改善するストレッチ】人間はデスクワークに向いてない／ストレートネック・スマホ首は必然「頸椎は人体の設計ミス」フィジカルトレーナー・中野ジェームズ修一【Human Insight】'},
+    {acct:'Yuki Kawashima', id:'ecjw_k5_3MM', start:60+58,
+     title:'sub)【本気Ver】" まぶた " の脂肪を燃やす『 眉毛運動〜10分〜 』'}
+  ];
   (function(){
     var box=document.getElementById('stList');
+    var fbox=document.getElementById('faceList');
     if(!box) return;                                  // ブロックが無い版でも壊さない
     function card(v){
       var pinned = !!v.pin;
       var a=document.createElement('a');
       a.className='st-item'+(pinned?' st-pin':'');
-      a.href='https://www.youtube.com/watch?v='+v.id;
+      a.href='https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');
       a.target='_blank'; a.rel='noopener';
       // サムネイルは YouTube が静的に配信している画像（APIもキーも不要）
       var play=document.createElement('img');
@@ -967,6 +985,11 @@
       if(pinned){
         var bd=document.createElement('div'); bd.className='st-badge';
         bd.textContent='迷った日はこれ'; body.appendChild(bd);
+      }
+      if(v.start){
+        var sb=document.createElement('div'); sb.className='st-badge';
+        sb.textContent='▶ '+Math.floor(v.start/60)+':'+('0'+v.start%60).slice(-2)+'〜スタート';
+        body.appendChild(sb);
       }
       var nm=document.createElement('div'); nm.className='st-name'; nm.textContent=v.title;
       var mt=document.createElement('div'); mt.className='st-meta'; mt.textContent=v.acct;
@@ -979,6 +1002,7 @@
       box.appendChild(h);
       g.items.forEach(function(v){ box.appendChild(card(v)); });
     });
+    if(fbox) FACE_ITEMS.forEach(function(v){ fbox.appendChild(card(v)); });
   })();
 
   // 自動リロード（最新版＆当日表示にする）
