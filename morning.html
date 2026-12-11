@@ -247,6 +247,23 @@
   .st-pin .st-name{font-size:.9rem;}
   .st-badge{display:inline-block; background:#3a2d52; color:#c8b3f0; font-size:.68rem;
     font-weight:700; padding:2px 9px; border-radius:20px; margin-bottom:7px;}
+  /* 表情筋。1本を3日やったら次へ（✓の回数で進む。休んだ日があってもずれない） */
+  .fc-sum{font-size:.74rem; color:var(--green); margin-left:8px; font-weight:700;}
+  .fc-status{font-size:.84rem; margin:4px 2px 10px; padding:8px 11px; border-radius:8px;
+    background:var(--card2); border-left:3px solid var(--green); color:var(--text); line-height:1.5;}
+  .fc-row{display:flex; gap:8px; align-items:center; margin-bottom:7px;}
+  .fc-row .st-item{flex:1; min-width:0; margin-bottom:0;}
+  .fc-chk{flex:0 0 44px; height:44px; border-radius:11px; border:2px solid var(--green);
+    background:transparent; color:#06121f; font-size:1.4rem; font-weight:900; padding:0; cursor:pointer;}
+  .fc-chk.on{background:var(--green);}
+  .fc-num{flex:0 0 44px; height:44px; display:flex; align-items:center; justify-content:center;
+    border-radius:11px; border:1px solid var(--line); color:var(--sub); font-size:.8rem; font-weight:700;}
+  .fc-past .st-item, .fc-next .st-item{opacity:.5;}
+  .fc-now .st-item{border-color:var(--green); background:linear-gradient(135deg,#1c2733,#1b2e23);}
+  .fc-today{display:inline-block; background:#1f4a2c; color:#8ee6a3; font-size:.68rem; font-weight:700;
+    padding:2px 9px; border-radius:20px; margin:0 4px 7px 0;}
+  .fc-dots{font-size:.8rem; color:var(--green); font-weight:700; margin-top:5px;}
+  .fc-dots span{letter-spacing:.15em; margin-right:6px;}
 </style>
 </head>
 <body>
@@ -577,7 +594,7 @@
     <!-- 表情筋。ストレッチの上に置く。動画は指定の時刻から再生する（2026-12-11 本人依頼） -->
     <div class="block" id="faceBlock">
       <details class="fold" id="faceFold">
-      <summary class="ttl">😊 表情筋</summary>
+      <summary class="ttl">😊 表情筋<span class="fc-sum" id="faceSum"></span></summary>
       <div id="faceList"></div>
       </details>
     </div>
@@ -1002,7 +1019,71 @@
       box.appendChild(h);
       g.items.forEach(function(v){ box.appendChild(card(v)); });
     });
-    if(fbox) FACE_ITEMS.forEach(function(v){ fbox.appendChild(card(v)); });
+    if(fbox) renderFace();
+
+    /* 表情筋の進み方。日付ではなく✓の回数で進める（休んだ日があっても動画を飛ばさない）。
+       ・今やる1本にだけ左に✓ボタン。1日1回（4:00 区切り）
+       ・3回そろったら、翌日（4:00 以降）に開いたとき次の動画へ。最後まで行ったら1本目に戻って周回を数える
+       ・保存は端末の localStorage 'faceProgress' = {idx, done:[日付], round} */
+    function renderFace(){
+      var KEYF='faceProgress', N=FACE_ITEMS.length;
+      function dayKey(){ var x=new Date(); if(x.getHours()<4) x.setDate(x.getDate()-1);
+        return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); }
+      var st=null;
+      try{ st=JSON.parse(localStorage.getItem(KEYF)); }catch(e){}
+      if(!st || typeof st.idx!=='number' || !Array.isArray(st.done)) st={idx:0, done:[], round:1};
+      if(st.idx>=N) st.idx=0;
+      st.round=st.round||1;
+      var today=dayKey();
+      function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
+      // 前の日までに3回そろっていたら次の動画へ
+      if(st.done.length>=3 && st.done.indexOf(today)<0){
+        st.idx=(st.idx+1)%N; if(st.idx===0) st.round++; st.done=[]; save();
+      }
+      function draw(){
+        fbox.innerHTML='';
+        var n=st.done.length, doneToday=st.done.indexOf(today)>=0, no=(st.idx+1)+'本目';
+        var pre=st.round>1 ? st.round+'周目・' : '';
+        var sl=document.createElement('div'); sl.className='fc-status';
+        if(doneToday && n>=3){
+          sl.textContent='🎉 '+pre+no+'の3日分クリア！ 明日から'+(st.idx+1<N ? (st.idx+2)+'本目' : '1本目（次の周）')+'に進みます';
+        }else if(doneToday){
+          sl.textContent='✓ 今日の分は完了（'+pre+no+' '+n+'/3日）。また明日';
+        }else{
+          sl.textContent='今日は '+pre+no+'の '+(n+1)+'日目。終わったら左の □ をタップ';
+        }
+        fbox.appendChild(sl);
+        document.getElementById('faceSum').textContent = pre+no+' '+n+'/3'+(doneToday?' ✓':'');
+        FACE_ITEMS.forEach(function(v,i){
+          var row=document.createElement('div');
+          row.className='fc-row '+(i===st.idx ? 'fc-now' : (i<st.idx ? 'fc-past' : 'fc-next'));
+          var left, c=card(v), body=c.querySelector('.st-body');
+          if(i===st.idx){
+            left=document.createElement('button'); left.type='button';
+            left.className='fc-chk'+(doneToday?' on':'');
+            left.setAttribute('aria-label', doneToday ? '今日の✓を外す' : '今日やった');
+            left.textContent=doneToday ? '✓' : '';
+            left.addEventListener('click', function(){
+              var k=st.done.indexOf(today);
+              if(k>=0) st.done.splice(k,1); else st.done.push(today);
+              save(); draw();
+            });
+            var tb=document.createElement('div'); tb.className='fc-today'; tb.textContent='今日はこれ';
+            body.insertBefore(tb, body.firstChild);
+            var d=document.createElement('div'); d.className='fc-dots';
+            var s=document.createElement('span'); s.textContent=[0,1,2].map(function(k){ return k<n?'●':'○'; }).join('');
+            d.appendChild(s); d.appendChild(document.createTextNode(n+'/3日'));
+            body.appendChild(d);
+          }else{
+            left=document.createElement('div'); left.className='fc-num';
+            left.textContent = i<st.idx ? '済' : String(i+1);
+          }
+          row.appendChild(left); row.appendChild(c);
+          fbox.appendChild(row);
+        });
+      }
+      draw();
+    }
   })();
 
   // 自動リロード（最新版＆当日表示にする）
