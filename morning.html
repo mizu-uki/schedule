@@ -247,7 +247,7 @@
   .st-pin .st-name{font-size:.9rem;}
   .st-badge{display:inline-block; background:#3a2d52; color:#c8b3f0; font-size:.68rem;
     font-weight:700; padding:2px 9px; border-radius:20px; margin-bottom:7px;}
-  /* 表情筋。1本を FACE_DAYS 日やったら次へ（✓の回数で進む。休んだ日があってもずれない） */
+  /* 表情筋。2日に1回、✓を付けた翌日以降に次の動画へ（✓で進む。やる日に休んでもずれない） */
   .fc-sum{font-size:.74rem; color:var(--green); margin-left:8px; font-weight:700;}
   .fc-status{font-size:.84rem; margin:4px 2px 10px; padding:8px 11px; border-radius:8px;
     background:var(--card2); border-left:3px solid var(--green); color:var(--text); line-height:1.5;}
@@ -1052,7 +1052,7 @@
        title:'【5分】ボールひとつで超ラク！背中〜お尻のコリをほぐす簡単ストレッチ'}
     ]}
   ];
-  var FACE_DAYS = 2;   // 1本を何日やったら次へ進むか（2026-12-11 に3日→2日）
+  // 表情筋は2日に1回。やるたびに次の動画へ（同じ動画を続けてやらない。2026-12-13 本人指定。旧: 1本を2日続けてから次へ）
   /* 表情筋の動画。start は再生を始める秒（YouTube の &t= に渡す）。並びは本人の指定どおり */
   var FACE_ITEMS = [
     {acct:'fitness&beauty YOLO', id:'1SjRtZHEH2g', start:53,
@@ -1101,43 +1101,54 @@
     });
     if(fbox) renderFace();
 
-    /* 表情筋の進み方。日付ではなく✓の回数で進める（休んだ日があっても動画を飛ばさない）。
-       ・今やる1本にだけ左に✓ボタン。1日1回（4:00 区切り）
-       ・FACE_DAYS 回そろったら、翌日（4:00 以降）に開いたとき次の動画へ。最後まで行ったら1本目に戻って周回を数える
-       ・保存は端末の localStorage 'faceProgress' = {idx, done:[日付], round} */
+    /* 表情筋の進み方（2026-12-13 作り替え）。2日に1回やり、やるたびに次の動画へ進む。
+       ・やる日: 今の1本の左に✓ボタン（1日1回。4:00 区切り）
+       ・✓を付けた翌日は休みの日。✓ボタンは出さず「今日は休み・明日は◯本目」と出す
+       ・✓を付けた次の日（4:00 以降）に開いたとき1本進む。最後まで行ったら1本目に戻って周回を数える
+       ・やる日に休んでも動画は飛ばさない（✓が付くまで同じ1本が出る）
+       ・保存は端末の localStorage 'faceProgress' = {idx, last:✓の日, moved:進めたか, round, prev:取り消し用} */
     function renderFace(){
-      var KEYF='faceProgress', N=FACE_ITEMS.length, D=FACE_DAYS;
-      function dayKey(){ var x=new Date(); if(x.getHours()<4) x.setDate(x.getDate()-1);
+      var KEYF='faceProgress', N=FACE_ITEMS.length;
+      function dayKey(off){ var x=new Date(); if(x.getHours()<4) x.setDate(x.getDate()-1);
+        if(off) x.setDate(x.getDate()+off);
         return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); }
+      function keyTime(k){ var a=k.split('-'); return new Date(+a[0],a[1]-1,+a[2]).getTime(); }
+      var today=dayKey(0), yesterday=dayKey(-1);
       var st=null;
       try{ st=JSON.parse(localStorage.getItem(KEYF)); }catch(e){}
-      if(!st || typeof st.idx!=='number' || !Array.isArray(st.done)) st={idx:0, done:[], round:1};
+      if(!st || typeof st.idx!=='number') st={idx:0, last:null, moved:true, round:1};
+      // 旧形式 {idx, done:[日付]}（1本を2日続ける版）からの移し替え。最後に✓した日を last にする
+      if(Array.isArray(st.done)){
+        var ds=st.done.slice().sort(function(a,b){ return keyTime(a)-keyTime(b); });
+        st.last=ds.length ? ds[ds.length-1] : null; st.moved=!st.last; delete st.done;
+      }
       if(st.idx>=N) st.idx=0;
       st.round=st.round||1;
-      var today=dayKey();
+      function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
+      // ✓を付けた日の次の日以降に開いたら1本進める（1回だけ）
+      if(st.last && st.last!==today && !st.moved){
+        st.idx=(st.idx+1)%N; if(st.idx===0) st.round++; st.moved=true;
+      }
+      save();
       // 発声トレーニングの枠（#voiceFold）を元の場所から外し、4番目の行の中へ毎回つけ直す
       var voiceFold=document.getElementById('voiceFold'), voiceBlock=document.getElementById('voiceBlock');
       if(voiceBlock && voiceFold){ voiceBlock.parentNode.removeChild(voiceBlock); }
       function lbl(i){ return FACE_ITEMS[i].label || (i+1)+'本目'; }
-      function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
-      // 前の日までに3回そろっていたら次の動画へ
-      if(st.done.length>=D && st.done.indexOf(today)<0){
-        st.idx=(st.idx+1)%N; if(st.idx===0) st.round++; st.done=[]; save();
-      }
       function draw(){
         fbox.innerHTML='';
-        var n=st.done.length, doneToday=st.done.indexOf(today)>=0, no=lbl(st.idx);
-        var pre=st.round>1 ? st.round+'周目・' : '';
+        var doneToday = st.last===today, rest = !doneToday && st.last===yesterday;
+        var no=lbl(st.idx), pre=st.round>1 ? st.round+'周目・' : '';
+        var nextNo = st.idx+1<N ? lbl(st.idx+1) : '1本目（次の周）';
         var sl=document.createElement('div'); sl.className='fc-status';
-        if(doneToday && n>=D){
-          sl.textContent='🎉 '+pre+no+'の'+D+'日分クリア！ 明日から'+(st.idx+1<N ? lbl(st.idx+1) : '1本目（次の周）')+'に進みます';
-        }else if(doneToday){
-          sl.textContent='✓ 今日の分は完了（'+pre+no+' '+n+'/'+D+'日）。また明日';
+        if(doneToday){
+          sl.textContent='🎉 '+pre+no+'クリア！ 明日は休み、あさっては'+nextNo;
+        }else if(rest){
+          sl.textContent='😌 今日は休みの日。明日は '+pre+no;
         }else{
-          sl.textContent='今日は '+pre+no+'の '+(n+1)+'日目。終わったら左の □ をタップ';
+          sl.textContent='今日は '+pre+no+'。終わったら左の □ をタップ';
         }
         fbox.appendChild(sl);
-        document.getElementById('faceSum').textContent = pre+no+' '+n+'/'+D+(doneToday?' ✓':'');
+        document.getElementById('faceSum').textContent = rest ? '今日は休み' : pre+no+(doneToday?' ✓':'');
         FACE_ITEMS.forEach(function(v,i){
           var row=document.createElement('div');
           row.className='fc-row '+(i===st.idx ? 'fc-now' : (i<st.idx ? 'fc-past' : 'fc-next'));
@@ -1151,25 +1162,23 @@
           }else{
             c=card(v); body=c.querySelector('.st-body');
           }
-          if(i===st.idx){
+          if(i===st.idx && !rest){
             left=document.createElement('button'); left.type='button';
             left.className='fc-chk'+(doneToday?' on':'');
             left.setAttribute('aria-label', doneToday ? '今日の✓を外す' : '今日やった');
             left.textContent=doneToday ? '✓' : '';
             left.addEventListener('click', function(){
-              var k=st.done.indexOf(today);
-              if(k>=0) st.done.splice(k,1); else st.done.push(today);
+              if(st.last===today){ var p=st.prev||{}; st.last=p.last||null; st.moved=(p.moved!==false); delete st.prev; }
+              else { st.prev={last:st.last, moved:st.moved}; st.last=today; st.moved=false; }
               save(); draw();
             });
             var tb=document.createElement('div'); tb.className='fc-today'; tb.textContent='今日はこれ';
             body.insertBefore(tb, body.firstChild);
-            var d=document.createElement('div'); d.className='fc-dots';
-            var s=document.createElement('span'); s.textContent=Array.apply(null,Array(D)).map(function(_,k){ return k<n?'●':'○'; }).join('');
-            d.appendChild(s); d.appendChild(document.createTextNode(n+'/'+D+'日'));
-            body.appendChild(d);
           }else{
             left=document.createElement('div'); left.className='fc-num';
             left.textContent = i<st.idx ? '済' : String(i+1);
+            if(i===st.idx){ var tm=document.createElement('div'); tm.className='fc-today'; tm.textContent='明日はこれ';
+              body.insertBefore(tm, body.firstChild); }
           }
           row.appendChild(left); row.appendChild(c);
           fbox.appendChild(row);
