@@ -7,7 +7,7 @@
     🧘      = morning.html の内部タブ "stretch"（絵文字だけの小さいタブ）
     ⏰      = alarm.html（目覚まし：起床時間・お休み。2026-11-08 追加）
     ✏️組む  = plan.html（自分で1日を組む。実行中もここを見る）
-             → 「22:00 まで ○時間○分 ✏️組む」のボタンで開く
+             → 「21:30 まで ○時間○分 ✏️組む」のボタンで開く
   ※かつてあった「今日の予定」タブ（today.html のチェックリスト）は
     組むタブと役割が重複するため廃止。today.html 自体は残してある。
   チェックリスト本体は同リポジトリの morning.html（同一オリジン）。iframe内のタブを直接クリックし、
@@ -91,7 +91,7 @@
     <div class="tab tab-mini" id="tabA" title="目覚まし（起床時間・お休み）">⏰</div>
   </div>
   <button class="left" id="left" type="button"
-          title="今日の22:00までの残り時間。押すと「組む」（デイプランナー）を開く"></button>
+          title="今日の21:30までの残り時間。押すと「組む」（デイプランナー）を開く"></button>
 </div>
 <div class="panes">
   <!-- src は JS から付与（morning.html も更新が即反映されるように） -->
@@ -223,7 +223,7 @@
 
   /* 締め（22時）までの残り時間。どのタブを見ていても目に入るようにシェル側で出す。
      （プランナー内の同じ表示は、埋め込み時は二重になるので向こうで隠している） */
-  var DAY_END = 22*60;                      // 1日の作業の締め。ラベルもここから作る
+  var DAY_END = 21*60+30;                      // 1日の作業の締め。ラベルもここから作る
   function hhmmEnd(){ var h = Math.floor(DAY_END/60), m = DAY_END%60;
                       return h + ':' + (m<10?'0':'') + m; }
   function drawLeft(){

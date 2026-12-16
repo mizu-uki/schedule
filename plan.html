@@ -66,7 +66,7 @@
   .hr{position:absolute;left:-58px;right:0;height:var(--hour);border-top:1px solid var(--line)}
   .hr span{position:absolute;left:0;top:-7px;width:46px;text-align:right;color:var(--sub);font-size:10.5px}
   .hr.half{border-top-style:dotted;opacity:.5}
-  /* 1日の区切り（6/12/18/22時）。時間の流れを4つに割って現在地を掴みやすくする。
+  /* 1日の区切り（6/12/18時と締めの21:30）。時間の流れを4つに割って現在地を掴みやすくする。
      30分線の点線と紛れないよう、破線＋明るい色にして時刻も強調する。 */
   .hr.mark{border-top:1px dashed rgba(139,147,163,.5)}
   .hr.mark span{color:var(--text);font-weight:700}
@@ -156,7 +156,7 @@
   <button class="btn" id="prev">‹</button>
   <button class="btn" id="next">›</button>
   <button class="btn" id="todayBtn">今日</button>
-  <span class="left" id="left" title="今日の22:00までの残り時間"></span>
+  <span class="left" id="left" title="今日の21:30までの残り時間"></span>
   <button class="btn" id="add">＋ ブロック</button>
   <button class="btn" id="undo" title="元に戻す（Cmd/Ctrl+Z）" disabled>↶ 戻す</button>
   <button class="btn" id="sideBtn">📋 タスク</button>
@@ -276,8 +276,8 @@ var START_H = 4, END_H = 24;                 // 表示する時間帯
 var HOUR = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hour')) || 56;
 var PPM = HOUR / 60;                          // 1分あたりのピクセル
 var SNAP = 5;                                 // 5分刻み
-var MARK_H = [6, 12, 18, 22];                 // 1日の区切りとして線を強調する時刻
-var DAY_END = 22*60;                          // 「今日の残り時間」の締め（作業の締め。就寝ではない）
+var MARK_H = [6, 12, 18];                     // 1日の区切りとして線を強調する時刻（22時の線は 2026-12-16 から DAY_END の 21:30 へ）
+var DAY_END = 21*60+30;                       // 「今日の残り時間」の締め＝前夜タスクの開始（作業の締め。就寝ではない。2026-12-16 22:00→21:30）
 /* シェルに埋め込まれて動いているか（単体で開いたときだけ残り時間を自前で出す） */
 var EMBEDDED = (function(){ try{ return window.self !== window.top; }catch(e){ return true; } })();
 var blocks = [];                              // {id,t,d,name,k,detail}
@@ -290,7 +290,7 @@ var DAILY_FIXED = [
   {t:12*60, d:30, name:"ランチ",     k:"f"},
   {t:19*60, d:30, name:"🛀風呂・シャワー", k:"f"},   // 2026-12-08 本人指定で追加
   {t:19*60+30, d:30, name:"ディナー",   k:"f"},   // 2026-11-15 本人指定で 20:00→19:00／2026-12-08 19:30 へ
-  {t:21*60, d:60, name:"前夜タスク・読書", old:"前夜タスク", k:"f"}    // 2026-11-18 本人指定で 22:00→21:00／2026-12-08 改名・30→60分
+  {t:21*60+30, d:60, name:"前夜タスク・読書", old:"前夜タスク", k:"f"}    // 2026-11-18 本人指定で 22:00→21:00／2026-12-08 改名・30→60分／2026-12-16 21:30 開始に
   /* old＝改名前の名前。今日以降の日に自動で入れた旧名の枠を新しい名前へ置き換え、二重に入らないようにする */
 ];
 
@@ -372,9 +372,12 @@ function drawGrid(){
   var html = "";
   for(var h=START_H; h<END_H; h++){
     var top = (h-START_H)*HOUR;
-    var mark = MARK_H.indexOf(h) >= 0 ? " mark" : "";
+    var mark = (MARK_H.indexOf(h) >= 0 || DAY_END === h*60) ? " mark" : "";
     html += '<div class="hr'+mark+'" style="top:'+top+'px"><span>'+pad(h)+':00</span></div>';
-    html += '<div class="hr half" style="top:'+(top+HOUR/2)+'px"></div>';
+    if(DAY_END === h*60+30)                     // 締め（前夜タスクの開始）が30分線なら、その線を区切りにする
+      html += '<div class="hr mark" style="top:'+(top+HOUR/2)+'px"><span>'+hhmm(DAY_END)+'</span></div>';
+    else
+      html += '<div class="hr half" style="top:'+(top+HOUR/2)+'px"></div>';
   }
   grid.innerHTML = html;
 }
@@ -538,7 +541,7 @@ grid.addEventListener("click", function(e){
 
 
 /* 新しいブロックを置く位置＝「重ならない一番早い空き」。
-   末尾に足していくと前夜タスク・読書(21:00)の後ろに積まれて使いにくいため、上から詰める。 */
+   末尾に足していくと前夜タスク・読書(21:30)の後ろに積まれて使いにくいため、上から詰める。 */
 function firstFreeSlot(dur){
   var d = Math.max(dur || 30, 5);
   var sorted = blocks.slice().sort(function(a,b){ return a.t-b.t; });
