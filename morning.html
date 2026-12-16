@@ -333,12 +333,12 @@
       </ul>
     </details>
 
-    <!-- 睡眠の目安。寝る時刻は ⏰ タブと同じ起床時刻から逆算する（起床を変えても追従。読めないときは最後に読めた値） -->
+    <!-- 睡眠の目安（「※起床 ◯ なら ◯〜◯ に寝る」の行は 2026-12-16 本人依頼で削除） -->
     <div class="sleepgoal" id="sleepGoal">
-      <div class="base">【基本の睡眠時間：<b>7時間45分</b>】</div>
+      <div class="base">【基本の睡眠時間：<b>7時間30分</b>】</div>
       <div>💤 自分に必要な睡眠は <b style="color:var(--text)">7.5〜8時間</b>（7時間では足りない）</div>
       <div class="bed">🍼射精日の睡眠は、<b>7.5時間以上</b>の確保マスト</div>
-      <div class="since"><span id="sleepBed">※起床 6:00 なら <b>22:00〜22:30</b> に寝る</span>　※2026年11月15日、最近の睡眠を振り返って決めた</div>
+      <div class="since">※2026年11月15日、最近の睡眠を振り返って決めた</div>
       <div class="since">※射精 &amp; 寝不足 は最悪なコンディションなので注意</div>
     </div>
 
@@ -354,9 +354,9 @@
       </div>
     </div>
 
-    <!-- 読むだけのパート（チェック項目ではない）。radio/night_heal.sh が毎晩21:00に起動・HEAL_MIN=60分で止まる（2026-11-25 本人依頼） -->
+    <!-- 読むだけのパート（チェック項目ではない）。radio/night_heal.sh が毎晩21:30に起動・HEAL_MIN=60分で止まる（2026-11-25 本人依頼／2026-12-16 21:00→21:30） -->
     <div class="block">
-      <div class="time">21:00 –</div>
+      <div class="time">21:30 –</div>
       <div class="ttl">🎶 ヒーリングミュージックで眠りの助走</div>
       <div class="readnote">Mac から癒しの音楽が1時間流れる。耳から少しずつ力を抜いて、すっと眠るための準備運動。</div>
     </div>
@@ -807,26 +807,6 @@
   });
 
 
-  // 睡眠の目安：起床時刻（⏰ タブと同じ中継）から 8時間前〜7.5時間前を出す
-  (function(){
-    function hm(n){ n=(n+1440)%1440; return Math.floor(n/60)+':'+('0'+(n%60)).slice(-2); }
-    function show(wake){
-      var m=/(\d{1,2}):(\d{2})/.exec(wake||''); if(!m) return;
-      var w=(+m[1])*60+(+m[2]);
-      document.getElementById('sleepBed').innerHTML='※起床 '+hm(w)+' なら <b>'+hm(w-480)+'〜'+hm(w-450)+'</b> に寝る';
-    }
-    var LS=window.localStorage;
-    try{ show(LS.getItem('sleepWake')); }catch(e){}
-    var url=LS.getItem('alarmUrl'), key=LS.getItem('alarmKey');
-    if(!url||!key) return;
-    fetch(url+(url.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(key)+'&action=state',{cache:'no-store'})
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        var a=d&&d.ok&&d.status&&d.status['起床（目覚まし）'];
-        if(a && /\d{1,2}:\d{2}/.test(a)){ LS.setItem('sleepWake',a); show(a); }
-      }).catch(function(){});
-  })();
-
   // 起床時刻シミュレーター：就寝＋睡眠＝起床。起床を変えたら就寝を逆算（日付をまたいでも 24h で折り返す）
   // 睡眠時間を変えたときは、最後に触った側（就寝か起床）を据え置いてもう片方を動かす
   (function(){
@@ -839,7 +819,7 @@
     mins(bm); mins(wm);
     for(i=4;i<=10;i++) h.add(new Option(i,i)); mins(m);
     var anchor='bed';
-    bh.value='23'; bm.value='0'; h.value='7'; m.value='45';
+    bh.value='23'; bm.value='0'; h.value='7'; m.value='30';   // 睡眠の既定は基本の睡眠時間（2026-12-16 7:45→7:30）
     try{ var sv=JSON.parse(localStorage.getItem('wakeSim')||'null'); if(sv){
       var t=/^(\d{1,2}):(\d{2})/.exec(sv.b||''); if(t){ bh.value=String(+t[1]); bm.value=String(+t[2]-(+t[2]%5)); }
       if(sv.h!=null) h.value=sv.h; if(sv.m!=null) m.value=sv.m; if(sv.a==='wake') anchor='wake'; } }catch(e){}
