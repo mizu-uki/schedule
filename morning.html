@@ -247,7 +247,7 @@
   .st-pin .st-name{font-size:.9rem;}
   .st-badge{display:inline-block; background:#3a2d52; color:#c8b3f0; font-size:.68rem;
     font-weight:700; padding:2px 9px; border-radius:20px; margin-bottom:7px;}
-  /* 表情筋。2日に1回、✓を付けた翌日以降に次の動画へ（✓で進む。やる日に休んでもずれない） */
+  /* 表情筋。毎日1本、✓を付けた翌日に次の動画へ（✓で進む。休んだ日があってもずれない） */
   .fc-sum{font-size:.74rem; color:var(--green); margin-left:8px; font-weight:700;}
   .fc-status{font-size:.84rem; margin:4px 2px 10px; padding:8px 11px; border-radius:8px;
     background:var(--card2); border-left:3px solid var(--green); color:var(--text); line-height:1.5;}
@@ -1037,7 +1037,7 @@
        title:'【5分】ボールひとつで超ラク！背中〜お尻のコリをほぐす簡単ストレッチ'}
     ]}
   ];
-  // 表情筋は2日に1回。やるたびに次の動画へ（同じ動画を続けてやらない。2026-12-13 本人指定。旧: 1本を2日続けてから次へ）
+  // 表情筋は毎日1本。やるたびに次の動画へ（2026-12-20 本人指定。旧: 2日に1回〈12-13〉、その前は1本を2日続けてから次へ）
   /* 表情筋の動画。start は再生を始める秒（YouTube の &t= に渡す）。並びは本人の指定どおり */
   var FACE_ITEMS = [
     {acct:'fitness&beauty YOLO', id:'1SjRtZHEH2g', start:53,
@@ -1086,11 +1086,10 @@
     });
     if(fbox) renderFace();
 
-    /* 表情筋の進み方（2026-12-13 作り替え）。2日に1回やり、やるたびに次の動画へ進む。
-       ・やる日: 今の1本の左に✓ボタン（1日1回。4:00 区切り）
-       ・✓を付けた翌日は休みの日。✓ボタンは出さず「今日は休み・明日は◯本目」と出す
+    /* 表情筋の進み方（2026-12-20 から毎日1本。12-13〜12-19 は2日に1回で、✓の翌日を休みにしていた）
+       ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）
        ・✓を付けた次の日（4:00 以降）に開いたとき1本進む。最後まで行ったら1本目に戻って周回を数える
-       ・やる日に休んでも動画は飛ばさない（✓が付くまで同じ1本が出る）
+       ・休んだ日があっても動画は飛ばさない（✓が付くまで同じ1本が出る）
        ・保存は端末の localStorage 'faceProgress' = {idx, last:✓の日, moved:進めたか, round, prev:取り消し用} */
     function renderFace(){
       var KEYF='faceProgress', N=FACE_ITEMS.length;
@@ -1121,12 +1120,12 @@
       function lbl(i){ return FACE_ITEMS[i].label || (i+1)+'本目'; }
       function draw(){
         fbox.innerHTML='';
-        var doneToday = st.last===today, rest = !doneToday && st.last===yesterday;
+        var doneToday = st.last===today, rest = false; // 休みの日は廃止（2026-12-20）
         var no=lbl(st.idx), pre=st.round>1 ? st.round+'周目・' : '';
         var nextNo = st.idx+1<N ? lbl(st.idx+1) : '1本目（次の周）';
         var sl=document.createElement('div'); sl.className='fc-status';
         if(doneToday){
-          sl.textContent='🎉 '+pre+no+'クリア！ 明日は休み、あさっては'+nextNo;
+          sl.textContent='🎉 '+pre+no+'クリア！ 明日は '+nextNo;
         }else if(rest){
           sl.textContent='😌 今日は休みの日。明日は '+pre+no;
         }else{
