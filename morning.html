@@ -750,21 +750,42 @@
     -->
 
     <div class="block">
-      <div class="time">6:00 – 6:30</div>
-      <div class="ttl">💎自己研鑽・人的資産</div>
+      <div class="time">6:00 – 7:00</div>
+      <div class="ttl">🖋️朝活・作業</div>
       <!-- 「☀️ 日光を浴びる」は一旦非表示（2026-11-25 本人依頼。朝食の（）に「日光浴も☀︎」として移した。達成数を数えるためコメントアウトで外す）
       <label class="chk"><input type="checkbox" data-id="m0d"><span class="box"></span><span class="txt">☀️ 日光を浴びる<span style="color:var(--sub);font-size:.8rem;">（体内時計が合い、約15時間後に眠くなる）</span></span></label>
       -->
+      <label class="chk"><input type="checkbox" data-id="m6b"><span class="box"></span><span class="txt">💻ブログ記事制作<span style="color:var(--sub);font-size:.8rem;">（Claude Code 裏でぶん回しておく）</span></span></label>
+      <label class="chk"><input type="checkbox" data-id="m5p"><span class="box"></span><span class="txt">📝 今日の段取り　※特に夜18-22時の予定</span></label>
+      <label class="chk"><input type="checkbox" data-id="m5q"><span class="box"></span><span class="txt">🚀 4つまとめて開く：☀️ 天気　📅 カレンダー　✅ Todoist　+ ✏️ 組む
+          <span class="btnrow" id="planLinksAM">
+            <a class="ovice" href="https://weather.yahoo.co.jp/weather/jp/13/4410/13104.html" target="_blank" rel="noopener" style="background:#3a2d52;color:#c8b3f0;border-color:#54447a;">☀️ 天気</a>
+            <a class="ovice" href="https://calendar.notion.so/" target="_blank" rel="noopener" style="background:#3a2d52;color:#c8b3f0;border-color:#54447a;">📅 カレンダー</a>
+            <a class="ovice" href="https://app.todoist.com/app/today" target="_blank" rel="noopener" style="background:#3a2d52;color:#c8b3f0;border-color:#54447a;">✅ Todoist</a>
+          </span></span></label>
+      <!-- ラベルの外に置く（中に入れると押したときにチェックまで入るため）。4つめ＝「✏️ 組む」（プランナーを今日で開く） -->
+      <div class="btnrow" style="margin:4px 4px 12px 37px;">
+        <a class="ovice" href="#" id="openAllAM"
+           style="background:#12331f;color:#8fe3b0;border-color:#2f6b4a;">🚀 4つまとめて開く</a>
+      </div>
       <label class="chk"><input type="checkbox" data-id="m6r"><span class="box"></span><span class="txt">📘読書 or 資格勉強<span style="color:var(--sub);font-size:.8rem;">（20分くらい）</span></span></label>
     </div>
 
+    <!-- 「🍞朝の準備・朝食」の枠は一旦非表示（2026-12-21 本人依頼。鼻のケアは前夜タブで行う。段取りは 6:00 の枠へ移した。
+         朝食は下の読むだけの枠に。戻すならこのコメントを外す）
     <div class="block">
       <div class="time">6:30 –</div>
       <div class="ttl">🍞朝の準備・朝食</div>
-      <div class="purpose"><b>🎯 目的：</b>作業を切り上げる合図。あわせて<b>バルクアップの1食</b>——たんぱく質＋炭水化物をここで入れて、ジムでかけた負荷を筋肉に変える材料を切らさない。朝抜くと分解に回る。</div>
-      <label class="chk"><input type="checkbox" data-id="m1c"><span class="box"></span><span class="txt">👃 綿棒で鼻を掃除 → 鼻・唇にワセリン<span style="color:var(--sub);font-size:.8rem;">（鼻炎予防）</span></span></label>
-      <label class="chk"><input type="checkbox" data-id="m5p"><span class="box"></span><span class="txt">📝 1日の予定を段取り　※特に夜18-22時の予定</span></label>
-      <label class="chk"><input type="checkbox" data-id="m6a"><span class="box"></span><span class="txt">🍞 <b>朝食をとる</b><br><span style="color:var(--sub);font-size:.8rem;">（バルクアップ / 体内時計が合い、約15時間後に眠くなる / 日光浴も☀︎）<br>■炭水化物：バナナ・パン・もち・米<br>■タンパク質：卵・肉・プロテイン（他：大豆・牛乳）</span></span></label>
+      <label class="chk"><input type="checkbox" data-id="m1c"><span class="box"></span><span class="txt">👃 綿棒で鼻を掃除 → 鼻・唇にワセリン（鼻炎予防）</span></label>
+      <label class="chk"><input type="checkbox" data-id="m6a"><span class="box"></span><span class="txt">🍞 朝食をとる</span></label>
+    </div>
+    -->
+
+    <!-- 読むだけのパート（チェック項目ではない） -->
+    <div class="block">
+      <div class="time">7:00 –</div>
+      <div class="ttl">🍞 朝食をとる</div>
+      <div class="readnote">（バルクアップ / 体内時計が合い、約15時間後に眠くなる / 日光浴も☀︎）<br>■炭水化物：バナナ・パン・もち・米<br>■タンパク質：卵・肉・プロテイン（他：大豆・牛乳）</div>
     </div>
 
     <!-- バッファは一旦非表示（本人が自分で時間調整するため）
@@ -874,6 +895,29 @@
       });
       var go=document.getElementById('toMorning');
       if(go) go.click();                       // 4つめ＝明朝タブへ切り替え
+      if(blocked){
+        b.textContent='⚠️ '+blocked+'件はブラウザに止められました → 個別に押してください';
+        setTimeout(function(){ b.textContent=label; }, 6000);
+      }
+    });
+  })();
+
+  /* 明朝の「4つまとめて開く」。天気・カレンダー・Todoist を新しいタブで開き、4つめにプランナー（✏️ 組む）を今日で開く。 */
+  (function(){
+    var b=document.getElementById('openAllAM'); if(!b) return;
+    var label=b.textContent;
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var row=document.getElementById('planLinksAM');
+      var urls=row ? Array.prototype.map.call(row.querySelectorAll('a'),function(a){ return a.href; }) : [];
+      var blocked=0;
+      urls.forEach(function(u){ var w=window.open(u,'_blank','noopener'); if(!w) blocked++; });
+      var opened=false;
+      try{
+        var btn=window.parent!==window && window.parent.document.getElementById('left');
+        if(btn){ btn.click(); opened=true; }   // シェル（index.html）の「✏️組む」と同じ動き
+      }catch(err){}
+      if(!opened){ var w=window.open('plan.html','_blank','noopener'); if(!w) blocked++; }
       if(blocked){
         b.textContent='⚠️ '+blocked+'件はブラウザに止められました → 個別に押してください';
         setTimeout(function(){ b.textContent=label; }, 6000);
