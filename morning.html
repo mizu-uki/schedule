@@ -1147,7 +1147,7 @@
     if(fbox) renderFace();
 
     /* 表情筋の進み方（2026-12-20 から毎日1本。12-13〜12-19 は2日に1回で、✓の翌日を休みにしていた）
-       ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）
+       ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）。今の1本の動画を開いても✓が付く（発声トレーニングは手で✓）
        ・✓を付けた次の日（4:00 以降）に開いたとき1本進む。最後まで行ったら1本目に戻って周回を数える
        ・休んだ日があっても動画は飛ばさない（✓が付くまで同じ1本が出る）
        ・iPhone と Mac で共有する（2026-12-22 本人依頼）。置き場所は目覚まし中継の GAS（radio/gas/wake-relay.gs の face / face_set）。
@@ -1232,10 +1232,16 @@
           .then(function(){ busy=false; draw(); if(again){ again=false; sync(); } });
       }
       function drop(sent){ pend=pend.filter(function(o){ return sent.indexOf(o)<0; }); recompute(); }
-      function tap(){
-        var op={day:today, on:st.last!==today};
-        pend=pend.filter(function(o){ return o.day!==today; }); pend.push(op);
-        recompute(); draw(); sync();
+      function mark(on){                                      // 端末への保存まではここで済ませる（送信は sync）
+        pend=pend.filter(function(o){ return o.day!==today; }); pend.push({day:today, on:on});
+        recompute();
+      }
+      function tap(){ mark(st.last!==today); draw(); sync(); }
+      // 「今日はこれ」の動画を開いたら✓（2026-12-22 本人依頼）。付けるだけで、付いている✓は外さない。
+      // 描き直すと押したリンク自体が消えるので、リンクが開いた後に回す
+      function opened(){
+        if(st.last===today) return;
+        mark(true); setTimeout(function(){ draw(); sync(); }, 0);
       }
       // 発声トレーニングの枠（#voiceFold）を元の場所から外し、4番目の行の中へ毎回つけ直す
       var voiceFold=document.getElementById('voiceFold'), voiceBlock=document.getElementById('voiceBlock');
@@ -1252,7 +1258,7 @@
         }else if(rest){
           sl.textContent='😌 今日は休みの日。明日は '+pre+no;
         }else{
-          sl.textContent='今日は '+pre+no+'。終わったら左の □ をタップ';
+          sl.textContent='今日は '+pre+no+(FACE_ITEMS[st.idx].voice ? '。終わったら左の □ をタップ' : '。動画を開くと ✓ が付きます');
         }
         fbox.appendChild(sl);
         document.getElementById('faceSum').textContent = rest ? '今日は休み' : pre+no+(doneToday?' ✓':'');
@@ -1268,6 +1274,7 @@
             c.appendChild(body);
           }else{
             c=card(v); body=c.querySelector('.st-body');
+            if(i===st.idx) c.addEventListener('click', opened);
           }
           if(i===st.idx && !rest){
             left=document.createElement('button'); left.type='button';
