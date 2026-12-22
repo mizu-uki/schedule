@@ -251,6 +251,8 @@
   .fc-sum{font-size:.74rem; color:var(--green); margin-left:8px; font-weight:700;}
   .fc-status{font-size:.84rem; margin:4px 2px 10px; padding:8px 11px; border-radius:8px;
     background:var(--card2); border-left:3px solid var(--green); color:var(--text); line-height:1.5;}
+  .fc-sync{font-size:.7rem; color:var(--sub); text-align:right; margin:2px 2px 0;}
+  .fc-sync.ng{color:var(--amber);}
   .fc-row{display:flex; gap:8px; align-items:center; margin-bottom:7px;}
   .fc-row .st-item{flex:1; min-width:0; margin-bottom:0;}
   .fc-chk{flex:0 0 44px; height:44px; border-radius:11px; border:2px solid var(--green);
@@ -1148,30 +1150,93 @@
        ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）
        ・✓を付けた次の日（4:00 以降）に開いたとき1本進む。最後まで行ったら1本目に戻って周回を数える
        ・休んだ日があっても動画は飛ばさない（✓が付くまで同じ1本が出る）
-       ・保存は端末の localStorage 'faceProgress' = {idx, last:✓の日, moved:進めたか, round, prev:取り消し用} */
+       ・iPhone と Mac で共有する（2026-12-22 本人依頼）。置き場所は目覚まし中継の GAS（radio/gas/wake-relay.gs の face / face_set）。
+         つなぎ先と合言葉は ⏰ タブの ⚙ と同じ localStorage（alarmUrl / alarmKey）。未設定の端末はその端末だけで進む
+       ・✓は「どの日にやったか／外したか」として facePending にためて送る。届くまで消さないので、電波が無くても後で合流する。
+         同じ日に両方の端末で✓を付けても1本しか進まない
+       ・localStorage: faceBase = {rev, st:中継にある進み具合}、facePending = [{day, on}]、
+         faceProgress = 今の表示（{idx, last:✓の日, moved:進めたか, round, prev:取り消し用}） */
     function renderFace(){
       var KEYF='faceProgress', N=FACE_ITEMS.length;
       function dayKey(off){ var x=new Date(); if(x.getHours()<4) x.setDate(x.getDate()-1);
         if(off) x.setDate(x.getDate()+off);
         return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); }
       function keyTime(k){ var a=k.split('-'); return new Date(+a[0],a[1]-1,+a[2]).getTime(); }
-      var today=dayKey(0), yesterday=dayKey(-1);
-      var st=null;
-      try{ st=JSON.parse(localStorage.getItem(KEYF)); }catch(e){}
-      if(!st || typeof st.idx!=='number') st={idx:0, last:null, moved:true, round:1};
-      // 旧形式 {idx, done:[日付]}（1本を2日続ける版）からの移し替え。最後に✓した日を last にする
-      if(Array.isArray(st.done)){
-        var ds=st.done.slice().sort(function(a,b){ return keyTime(a)-keyTime(b); });
-        st.last=ds.length ? ds[ds.length-1] : null; st.moved=!st.last; delete st.done;
+      var today=dayKey(0);
+      function rd(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+      function wr(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+      function norm(x){
+        x=(x && typeof x.idx==='number') ? JSON.parse(JSON.stringify(x)) : {idx:0, last:null, moved:true, round:1};
+        // 旧形式 {idx, done:[日付]}（1本を2日続ける版）からの移し替え。最後に✓した日を last にする
+        if(Array.isArray(x.done)){
+          var ds=x.done.slice().sort(function(a,b){ return keyTime(a)-keyTime(b); });
+          x.last=ds.length ? ds[ds.length-1] : null; x.moved=!x.last; delete x.done;
+        }
+        if(x.idx>=N) x.idx=0;
+        x.round=x.round||1;
+        return x;
       }
-      if(st.idx>=N) st.idx=0;
-      st.round=st.round||1;
-      function save(){ try{ localStorage.setItem(KEYF, JSON.stringify(st)); }catch(e){} }
-      // ✓を付けた日の次の日以降に開いたら1本進める（1回だけ）
-      if(st.last && st.last!==today && !st.moved){
-        st.idx=(st.idx+1)%N; if(st.idx===0) st.round++; st.moved=true;
+      // ✓を付けた日より後の日になっていたら1本進める（1回だけ）
+      function advance(x, day){
+        if(x.last && !x.moved && keyTime(x.last)<keyTime(day)){
+          x.idx=(x.idx+1)%N; if(x.idx===0) x.round++; x.moved=true;
+        }
       }
-      save();
+      function applyOp(x, op){
+        if(op.on){
+          if(x.last && keyTime(x.last)>=keyTime(op.day)) return;   // その日の✓は済み（もう片方の端末で付けた）
+          advance(x, op.day);
+          x.prev={last:x.last, moved:x.moved}; x.last=op.day; x.moved=false;
+        }else if(x.last===op.day){
+          var p=x.prev||{}; x.last=p.last||null; x.moved=(p.moved!==false); delete x.prev;
+        }
+      }
+      function merged(b, ops){ var x=norm(b); ops.forEach(function(o){ applyOp(x,o); }); return x; }
+      var base=rd('faceBase'), pend=rd('facePending')||[], st;
+      if(!base) base={rev:0, st:norm(rd(KEYF))};               // 共有前からの記録を引き継ぐ
+      function recompute(){
+        st=merged(base.st, pend); advance(st, today);
+        wr('faceBase', base); wr('facePending', pend); wr(KEYF, st);
+      }
+      recompute();
+
+      /* 共有。読む → 自分の✓を重ねる → 版が同じなら書く（違えば読み直した中身でやり直す） */
+      var syncState='', busy=false, again=false;
+      function call(params){
+        var u=localStorage.getItem('alarmUrl'), k=localStorage.getItem('alarmKey');
+        var q='key='+encodeURIComponent(k);
+        for(var n in params) q+='&'+n+'='+encodeURIComponent(params[n]);
+        var ac=new AbortController(), tm=setTimeout(function(){ ac.abort(); }, 25000);   // 返事が無いまま固まらないように
+        return fetch(u+(u.indexOf('?')<0?'?':'&')+q, {cache:'no-store', signal:ac.signal})
+          .then(function(r){ return r.json(); })
+          .then(function(d){ clearTimeout(tm); return d; }, function(e){ clearTimeout(tm); throw e; })
+          .then(function(d){ if(!d.ok || typeof d.rev!=='number') throw new Error(d.error||'face'); return d; });
+      }
+      function sync(){
+        if(!localStorage.getItem('alarmUrl') || !localStorage.getItem('alarmKey')){ syncState='off'; draw(); return; }
+        if(busy){ again=true; return; }
+        busy=true; syncState='busy'; draw();
+        call({action:'face'}).then(function step(d, tries){
+          tries=tries||0;
+          if(d.st) base={rev:d.rev, st:d.st}; else base.rev=d.rev;
+          recompute();
+          var sent=pend.slice();
+          if(!sent.length && d.st) return;
+          var next=merged(base.st, sent);
+          if(d.st && JSON.stringify(next)===JSON.stringify(norm(d.st))){ drop(sent); return; }   // もう反映済み
+          return call({action:'face_set', rev:d.rev, data:JSON.stringify(next)}).then(function(r){
+            if(r.conflict){ if(tries>=4) throw new Error('conflict'); return step(r, tries+1); }
+            base={rev:r.rev, st:r.st}; drop(sent);
+          });
+        }).then(function(){ syncState='ok'; }, function(){ syncState='ng'; })
+          .then(function(){ busy=false; draw(); if(again){ again=false; sync(); } });
+      }
+      function drop(sent){ pend=pend.filter(function(o){ return sent.indexOf(o)<0; }); recompute(); }
+      function tap(){
+        var op={day:today, on:st.last!==today};
+        pend=pend.filter(function(o){ return o.day!==today; }); pend.push(op);
+        recompute(); draw(); sync();
+      }
       // 発声トレーニングの枠（#voiceFold）を元の場所から外し、4番目の行の中へ毎回つけ直す
       var voiceFold=document.getElementById('voiceFold'), voiceBlock=document.getElementById('voiceBlock');
       if(voiceBlock && voiceFold){ voiceBlock.parentNode.removeChild(voiceBlock); }
@@ -1209,11 +1274,7 @@
             left.className='fc-chk'+(doneToday?' on':'');
             left.setAttribute('aria-label', doneToday ? '今日の✓を外す' : '今日やった');
             left.textContent=doneToday ? '✓' : '';
-            left.addEventListener('click', function(){
-              if(st.last===today){ var p=st.prev||{}; st.last=p.last||null; st.moved=(p.moved!==false); delete st.prev; }
-              else { st.prev={last:st.last, moved:st.moved}; st.last=today; st.moved=false; }
-              save(); draw();
-            });
+            left.addEventListener('click', tap);
             var tb=document.createElement('div'); tb.className='fc-today'; tb.textContent='今日はこれ';
             body.insertBefore(tb, body.firstChild);
           }else{
@@ -1225,8 +1286,16 @@
           row.appendChild(left); row.appendChild(c);
           fbox.appendChild(row);
         });
+        var sy=document.createElement('div'); sy.className='fc-sync'+(syncState==='ng'||syncState==='off'?' ng':'');
+        sy.textContent = syncState==='ok' ? '☁ iPhone・Mac 共有済み'
+          : syncState==='ng' ? '⚠ まだ共有できていません（開き直すとやり直します）'
+          : syncState==='off' ? '⚠ この端末は共有の設定がまだです（⏰ の ⚙）' : '☁ 共有を確認中…';
+        fbox.appendChild(sy);
       }
-      draw();
+      draw(); sync();
+      // もう片方の端末の✓を取り込む（画面に戻ってきたとき・電波が戻ったとき）
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) sync(); });
+      window.addEventListener('online', sync);
     }
   })();
 
