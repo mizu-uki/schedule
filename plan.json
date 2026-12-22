@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T09:05:35.336Z",
+ "updated": "2026-12-22T00:49:46.029Z",
  "plans": {
   "2026-11-16": [
    {
@@ -2002,6 +2002,103 @@
     "t": 1140,
     "d": 180,
     "name": "悠人 PC 買いに行く",
+    "k": "f",
+    "detail": "",
+    "src": "gcal"
+   }
+  ],
+  "2026-12-22": [
+   {
+    "id": "bd9alg8g",
+    "t": 330,
+    "d": 60,
+    "name": "明朝タスク・読書",
+    "k": "f",
+    "detail": "",
+    "fixT": 330,
+    "fixD": 60,
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bwc962bg",
+    "t": 720,
+    "d": 30,
+    "name": "ランチ",
+    "k": "f",
+    "detail": "",
+    "fixT": 720,
+    "fixD": 30,
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bdotnkdu",
+    "t": 1140,
+    "d": 30,
+    "name": "🛀風呂・シャワー",
+    "k": "f",
+    "detail": "",
+    "fixT": 1140,
+    "fixD": 30,
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bstdq7ty",
+    "t": 1170,
+    "d": 30,
+    "name": "ディナー",
+    "k": "f",
+    "detail": "",
+    "fixT": 1170,
+    "fixD": 30,
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bce7mt0h",
+    "t": 1290,
+    "d": 60,
+    "name": "前夜タスク・読書",
+    "k": "f",
+    "detail": "",
+    "fixT": 1290,
+    "fixD": 60,
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bd5ilquh",
+    "t": 660,
+    "d": 30,
+    "name": "【G】★緊急案件を11時前に確認（倉庫取り下げ）",
+    "k": "k",
+    "detail": "",
+    "src": "todoist",
+    "tid": "6X7jhxcqqWgXFXRG",
+    "tdAt": "660/30",
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "byqqx96y",
+    "t": 1020,
+    "d": 60,
+    "name": "💪ジム",
+    "k": "p",
+    "detail": "",
+    "src": "todoist",
+    "tid": "6j92wJFhVQHr84xG",
+    "tdAt": "1020/60",
+    "_col": 0,
+    "_cols": 1
+   },
+   {
+    "id": "bkxfgfmv",
+    "t": 1095,
+    "d": 90,
+    "name": "麵屋 アニキ",
     "k": "f",
     "detail": "",
     "src": "gcal"
