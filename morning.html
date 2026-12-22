@@ -769,8 +769,6 @@
         <a class="ovice" href="#" id="openAllAM"
            style="background:#12331f;color:#8fe3b0;border-color:#2f6b4a;">🚀 4つまとめて開く</a>
       </div>
-      <label class="chk"><input type="checkbox" data-id="m1d"><span class="box"></span><span class="txt">🤸 ラジオ体操（動的ストレッチ）<span style="color:var(--sub);font-size:.8rem;">（血行促進・目を覚ます）</span><br>
-        <a class="ovice" href="https://www.youtube.com/watch?v=SGPBSqxKGAc&list=WL&index=1" target="_blank" rel="noopener" style="background:#3a1620;color:#ff8aa5;border-color:#7a2d3d;">📻 ラジオ体操を再生（YouTube）</a></span></label>
       <label class="chk"><input type="checkbox" data-id="m6z"><span class="box"></span><span class="txt">🧹 毎日・毎週の雑務を片付ける<span style="color:var(--sub);font-size:.8rem;">（Todoist ／Claude Code 定期タスク）</span></span></label>
       <label class="chk"><input type="checkbox" data-id="m6r"><span class="box"></span><span class="txt">📘読書 or 資格勉強<span style="color:var(--sub);font-size:.8rem;">（20分くらい）</span></span></label>
     </div>
@@ -785,9 +783,22 @@
     </div>
     -->
 
-    <!-- 読むだけのパート（チェック項目ではない） -->
+    <!-- 2026-12-23 本人依頼で新設。ラジオ体操は 6:00 の枠から移した -->
     <div class="block">
       <div class="time">7:00 –</div>
+      <div class="ttl">血流促進・ウォームアップ</div>
+      <label class="chk"><input type="checkbox" data-id="m1d"><span class="box"></span><span class="txt">🤸 ラジオ体操（動的ストレッチ）<span style="color:var(--sub);font-size:.8rem;">（血行促進・目を覚ます）</span><br>
+        <a class="ovice" href="https://www.youtube.com/watch?v=SGPBSqxKGAc&list=WL&index=1" target="_blank" rel="noopener" style="background:#3a1620;color:#ff8aa5;border-color:#7a2d3d;">📻 ラジオ体操を再生（YouTube）</a></span></label>
+      <label class="chk"><input type="checkbox" data-id="m7f"><span class="box"></span><span class="txt">😊 表情筋 柔らかくする<span style="color:var(--sub);font-size:.8rem;">（「機嫌が良さそうな表情」の準備・トレーニング）</span></span></label>
+      <!-- ラベルの外に置く（中に入れると押したときにチェックまで入るため）。🧘タブの表情筋へ切り替える -->
+      <div class="btnrow" style="margin:4px 4px 12px 37px;">
+        <a class="ovice" href="#" id="toFace" style="background:#12331f;color:#8fe3b0;border-color:#2f6b4a;">😊 表情筋のページを開く</a>
+      </div>
+    </div>
+
+    <!-- 読むだけのパート（チェック項目ではない） -->
+    <div class="block">
+      <div class="time">7:15 –</div>
       <div class="ttl">🍞 朝食をとる</div>
       <div class="readnote">（バルクアップ / 体内時計が合い、約15時間後に眠くなる / 日光浴も☀︎）<br>■炭水化物：バナナ・パン・もち・米<br>■タンパク質：卵・肉・プロテイン（他：大豆・牛乳）</div>
     </div>
@@ -954,6 +965,24 @@
       }catch(err){}                       // 別オリジンで開かれた場合などは内部タブだけ切り替える
       var t=document.querySelector('.tab[data-t="morning"]');
       if(t) t.click();
+      window.scrollTo(0,0);
+    });
+  })();
+
+  // 明朝の「😊 表情筋のページを開く」。🧘タブへ切り替え、表情筋の枠が畳まれていれば開く
+  (function(){
+    var b=document.getElementById('toFace');
+    if(!b) return;
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var f=document.getElementById('faceFold'); if(f) f.open=true;
+      var done=false;
+      try{
+        if(window.parent !== window && typeof window.parent.showTab === 'function'){
+          window.parent.showTab('s', true); done=true;
+        }
+      }catch(err){}                       // シェルの外で開いているときは内部タブだけ切り替える
+      if(!done){ var t=document.querySelector('.tab[data-t="stretch"]'); if(t) t.click(); }
       window.scrollTo(0,0);
     });
   })();
