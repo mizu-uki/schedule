@@ -194,6 +194,7 @@
     -webkit-appearance:none; appearance:none; flex:none; background:var(--card); border:1px solid var(--line); border-radius:999px;
     padding:7px 12px; color:var(--text); font:inherit; font-size:.72rem; font-weight:700; line-height:1.2; cursor:pointer;
   }
+  .wakesim .wbtns{display:flex; gap:6px; flex:none;}
   .wakesim .wnow:active{border-color:var(--pink); color:var(--pink);}
   /* 就寝 ＋ 睡眠 ＝ 起床 の3タイル。式の形にして、入力と答えの関係を一目で */
   .wakesim .wgrid{display:grid; grid-template-columns:1fr auto 1.25fr auto 1fr; align-items:center; gap:6px;}
@@ -353,8 +354,8 @@
 
     <!-- 上の睡眠の目安と同じ枠に収める（2026-12-23 本人依頼）。起床時刻シミュレーター（2026-12-10 本人依頼。就寝時刻＋睡眠時間→起床時刻。入力は端末ごとに覚える） -->
     <div class="wakesim" id="wakeSim">
-      <!-- 「現在時刻」ボタンは就寝を今の時刻にする（2026-12-24 本人依頼） -->
-      <div class="whead"><div class="wttl">⏰ 起床時刻シミュレーター</div><button type="button" class="wnow" id="wsNow" aria-label="就寝を現在時刻にする">現在時刻</button></div>
+      <!-- 「現在時刻」ボタンは就寝を今の時刻にする（2026-12-24 本人依頼）。「リセット」は 就寝22:30＋睡眠7:30＝起床6:00 に戻す（2026-12-26 本人依頼） -->
+      <div class="whead"><div class="wttl">⏰ 起床時刻シミュレーター</div><span class="wbtns"><button type="button" class="wnow" id="wsReset" aria-label="就寝22:30・睡眠7時間30分・起床6:00に戻す">リセット</button><button type="button" class="wnow" id="wsNow" aria-label="就寝を現在時刻にする">現在時刻</button></span></div>
       <div class="wgrid">
         <label class="wcell"><span class="wlab">就寝</span><span class="wval"><select id="wsBH" aria-label="就寝（時）"></select><span class="wcolon">:</span><select id="wsBM" aria-label="就寝（分）"></select></span></label>
         <span class="wop">＋</span>
@@ -897,6 +898,8 @@
     [h,m].forEach(function(e){ e.addEventListener('change',calc); });
     var now=document.getElementById('wsNow');
     if(now) now.addEventListener('click',function(){ var d=new Date(); set(bh,bm,d.getHours()*60+d.getMinutes()); anchor='bed'; calc(); });
+    var rst=document.getElementById('wsReset');
+    if(rst) rst.addEventListener('click',function(){ h.value='7'; m.value='30'; set(bh,bm,22*60+30); anchor='bed'; calc(); });
     anchor==='wake' ? (function(){ var a=anchor; anchor='bed'; calc(); anchor=a; })() : calc();
   })();
 
