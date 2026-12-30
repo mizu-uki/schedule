@@ -66,7 +66,7 @@
   .hr{position:absolute;left:-58px;right:0;height:var(--hour);border-top:1px solid var(--line)}
   .hr span{position:absolute;left:0;top:-7px;width:46px;text-align:right;color:var(--sub);font-size:10.5px}
   .hr.half{border-top-style:dotted;opacity:.5}
-  /* 1日の区切り（6/12/18時と締めの21:30）。時間の流れを4つに割って現在地を掴みやすくする。
+  /* 1日の区切り（6/12/18時と前夜タスク開始の21:30）。時間の流れを4つに割って現在地を掴みやすくする。
      30分線の点線と紛れないよう、破線＋明るい色にして時刻も強調する。 */
   .hr.mark{border-top:1px dashed rgba(139,147,163,.5)}
   .hr.mark span{color:var(--text);font-weight:700}
@@ -156,7 +156,7 @@
   <button class="btn" id="prev">‹</button>
   <button class="btn" id="next">›</button>
   <button class="btn" id="todayBtn">今日</button>
-  <span class="left" id="left" title="今日の21:30までの残り時間"></span>
+  <span class="left" id="left" title="今日の22:30までの残り時間"></span>
   <button class="btn" id="add">＋ ブロック</button>
   <button class="btn" id="undo" title="元に戻す（Cmd/Ctrl+Z）" disabled>↶ 戻す</button>
   <button class="btn" id="sideBtn">📋 タスク</button>
@@ -276,8 +276,9 @@ var START_H = 4, END_H = 24;                 // 表示する時間帯
 var HOUR = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hour')) || 56;
 var PPM = HOUR / 60;                          // 1分あたりのピクセル
 var SNAP = 5;                                 // 5分刻み
-var MARK_H = [6, 12, 18];                     // 1日の区切りとして線を強調する時刻（22時の線は 2026-12-16 から DAY_END の 21:30 へ）
-var DAY_END = 21*60+30;                       // 「今日の残り時間」の締め＝前夜タスクの開始（作業の締め。就寝ではない。2026-12-16 22:00→21:30）
+var MARK_H = [6, 12, 18];                     // 1日の区切りとして線を強調する時刻（夜の線は NIGHT_T の 21:30）
+var DAY_END = 22*60+30;                       // 「今日の残り時間」の締め（就寝ではない。2026-12-30 21:30→22:30。index.html の DAY_END とそろえる）
+var NIGHT_T = 21*60+30;                       // 前夜タスクの開始。区切り線はここに引く（残り時間の締めとは別。2026-12-30 に分けた）
 /* シェルに埋め込まれて動いているか（単体で開いたときだけ残り時間を自前で出す） */
 var EMBEDDED = (function(){ try{ return window.self !== window.top; }catch(e){ return true; } })();
 var blocks = [];                              // {id,t,d,name,k,detail}
@@ -372,10 +373,10 @@ function drawGrid(){
   var html = "";
   for(var h=START_H; h<END_H; h++){
     var top = (h-START_H)*HOUR;
-    var mark = (MARK_H.indexOf(h) >= 0 || DAY_END === h*60) ? " mark" : "";
+    var mark = (MARK_H.indexOf(h) >= 0 || NIGHT_T === h*60) ? " mark" : "";
     html += '<div class="hr'+mark+'" style="top:'+top+'px"><span>'+pad(h)+':00</span></div>';
-    if(DAY_END === h*60+30)                     // 締め（前夜タスクの開始）が30分線なら、その線を区切りにする
-      html += '<div class="hr mark" style="top:'+(top+HOUR/2)+'px"><span>'+hhmm(DAY_END)+'</span></div>';
+    if(NIGHT_T === h*60+30)                     // 前夜タスクの開始が30分線なら、その線を区切りにする
+      html += '<div class="hr mark" style="top:'+(top+HOUR/2)+'px"><span>'+hhmm(NIGHT_T)+'</span></div>';
     else
       html += '<div class="hr half" style="top:'+(top+HOUR/2)+'px"></div>';
   }
