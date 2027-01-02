@@ -274,10 +274,10 @@
     padding:2px 9px; border-radius:20px; margin:0 4px 7px 0;}
   .fc-dots{font-size:.8rem; color:var(--green); font-weight:700; margin-top:5px;}
   .fc-dots span{letter-spacing:.15em; margin-right:6px;}
+  .fc-extra{margin:-3px 0 7px 52px;}
+  .fc-extra .vt-sec{margin:0;}
+  .fc-extra.fc-dim{opacity:.5;}
   /* 発声トレーニング（読み物の手順） */
-  .vt-item{display:block;}
-  .vt-item #voiceFold{margin:0;}
-  .vt-item #voiceFold>summary.ttl{margin:0;}
   .vt-min{font-size:.74rem; color:var(--sub); margin-left:8px; font-weight:600;}
   .vt-sec{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0;}
   .vt-h{font-size:.9rem; font-weight:700; color:var(--pink); margin-bottom:5px;}
@@ -634,7 +634,8 @@
       </details>
     </div>
 
-    <!-- 発声トレーニング（ボイトレ）。動画ではなく手順の読み物。既定は畳む（2026-12-11 本人依頼） -->
+    <!-- 発声トレーニング（ボイトレ）。動画ではなく手順の読み物。既定は畳む（2026-12-11 本人依頼）。
+         表情筋の4番目だったのを外し、柔軟・ストレッチの上の独立した枠にした（2027-01-02 本人依頼） -->
     <div class="block" id="voiceBlock">
       <details class="fold" id="voiceFold">
       <summary class="ttl">👄 発声トレーニング<span class="vt-min">10分程度</span></summary>
@@ -647,12 +648,6 @@
             <li class="vt-plus">＋ 眉周りの筋肉を動かす</li>
             <li class="vt-plus">＋ 目元の筋肉を動かす</li>
             <li class="vt-plus">＋ 顔風船トレーニング</li>
-          </ul></div>
-
-        <div class="vt-sec"><div class="vt-h">涙袋エクササイズ<span class="vt-t">1分</span><a class="vt-mini" href="https://www.youtube.com/shorts/zc1HfvNI0XY" target="_blank" rel="noopener">▶ 動画</a></div>
-          <ul>
-            <li>目尻と目頭を押さえて下瞼を上げる<span class="vt-t">30秒</span></li>
-            <li>頬を指で下げて下瞼を上げる<span class="vt-t">30秒</span></li>
           </ul></div>
 
         <div class="vt-sec"><div class="vt-h">舌<span class="vt-t">1分</span></div>
@@ -1170,10 +1165,13 @@
     {acct:'TBS CROSS DIG with Bloomberg', id:'LJJ3HjVDIog', start:22*60+40,
      title:'【首・肩・腰を一気に改善するストレッチ】人間はデスクワークに向いてない／ストレートネック・スマホ首は必然「頸椎は人体の設計ミス」フィジカルトレーナー・中野ジェームズ修一【Human Insight】'},
     {acct:'Yuki Kawashima', id:'ecjw_k5_3MM', start:60+58,
-     title:'sub)【本気Ver】" まぶた " の脂肪を燃やす『 眉毛運動〜10分〜 』'},
-    // 4番目は動画ではなく、下の「発声トレーニング」の読み物の枠をそのまま行にする（2026-12-11 本人依頼）
-    {voice:true, label:'発声トレーニング'}
+     title:'sub)【本気Ver】" まぶた " の脂肪を燃やす『 眉毛運動〜10分〜 』'}
   ];
+  /* 1本目に含める涙袋エクササイズ（2027-01-02 本人依頼。発声トレーニングから移した）。1本目の行のすぐ下に出す */
+  var FACE_EXTRA = {0:'<div class="vt-sec"><div class="vt-h">涙袋エクササイズ<span class="vt-t">1分</span>'
+    +'<a class="vt-mini" href="https://www.youtube.com/shorts/zc1HfvNI0XY" target="_blank" rel="noopener">▶ 動画</a></div>'
+    +'<ul><li>目尻と目頭を押さえて下瞼を上げる<span class="vt-t">30秒</span></li>'
+    +'<li>頬を指で下げて下瞼を上げる<span class="vt-t">30秒</span></li></ul></div>'};
   (function(){
     var box=document.getElementById('stList');
     var fbox=document.getElementById('faceList');
@@ -1212,7 +1210,7 @@
     if(fbox) renderFace();
 
     /* 表情筋の進み方（2026-12-20 から毎日1本。12-13〜12-19 は2日に1回で、✓の翌日を休みにしていた）
-       ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）。今の1本の動画を開いても✓が付く（発声トレーニングは手で✓）
+       ・毎日、今の1本の左に✓ボタン（1日1回。4:00 区切り）。今の1本の動画を開いても✓が付く
        ・✓を付けた次の日（4:00 以降）に開いたとき1本進む。最後まで行ったら1本目に戻って周回を数える
        ・休んだ日があっても動画は飛ばさない（✓が付くまで同じ1本が出る）
        ・iPhone と Mac で共有する（2026-12-22 本人依頼）。置き場所は目覚まし中継の GAS（radio/gas/wake-relay.gs の face / face_set）。
@@ -1308,9 +1306,6 @@
         if(st.last===today) return;
         mark(true); setTimeout(function(){ draw(); sync(); }, 0);
       }
-      // 発声トレーニングの枠（#voiceFold）を元の場所から外し、4番目の行の中へ毎回つけ直す
-      var voiceFold=document.getElementById('voiceFold'), voiceBlock=document.getElementById('voiceBlock');
-      if(voiceBlock && voiceFold){ voiceBlock.parentNode.removeChild(voiceBlock); }
       function lbl(i){ return FACE_ITEMS[i].label || (i+1)+'本目'; }
       function draw(){
         fbox.innerHTML='';
@@ -1323,7 +1318,7 @@
         }else if(rest){
           sl.textContent='😌 今日は休みの日。明日は '+pre+no;
         }else{
-          sl.textContent='今日は '+pre+no+(FACE_ITEMS[st.idx].voice ? '。終わったら左の □ をタップ' : '。動画を開くと ✓ が付きます');
+          sl.textContent='今日は '+pre+no+'。動画を開くと ✓ が付きます';
         }
         fbox.appendChild(sl);
         document.getElementById('faceSum').textContent = rest ? '今日は休み' : pre+no+(doneToday?' ✓':'');
@@ -1331,16 +1326,8 @@
           var row=document.createElement('div');
           row.className='fc-row '+(i===st.idx ? 'fc-now' : (i<st.idx ? 'fc-past' : 'fc-next'));
           var left, c, body;
-          if(v.voice){
-            // 動画カードと同じ見た目の箱に、開閉する読み物をそのまま入れる
-            c=document.createElement('div'); c.className='st-item vt-item';
-            body=document.createElement('div'); body.className='st-body';
-            if(voiceFold) body.appendChild(voiceFold);
-            c.appendChild(body);
-          }else{
-            c=card(v); body=c.querySelector('.st-body');
-            if(i===st.idx) c.addEventListener('click', opened);
-          }
+          c=card(v); body=c.querySelector('.st-body');
+          if(i===st.idx) c.addEventListener('click', opened);
           if(i===st.idx && !rest){
             left=document.createElement('button'); left.type='button';
             left.className='fc-chk'+(doneToday?' on':'');
@@ -1357,6 +1344,11 @@
           }
           row.appendChild(left); row.appendChild(c);
           fbox.appendChild(row);
+          if(FACE_EXTRA[i]){                                   // その1本に含める読み物（番号の幅だけ下げて動画の真下に）
+            var ex=document.createElement('div');
+            ex.className='vt fc-extra'+(i===st.idx ? '' : ' fc-dim');
+            ex.innerHTML=FACE_EXTRA[i]; fbox.appendChild(ex);
+          }
         });
         var sy=document.createElement('div'); sy.className='fc-sync'+(syncState==='ng'||syncState==='off'?' ng':'');
         sy.textContent = syncState==='ok' ? '☁ iPhone・Mac 共有済み'
