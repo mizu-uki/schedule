@@ -274,9 +274,13 @@
     padding:2px 9px; border-radius:20px; margin:0 4px 7px 0;}
   .fc-dots{font-size:.8rem; color:var(--green); font-weight:700; margin-top:5px;}
   .fc-dots span{letter-spacing:.15em; margin-right:6px;}
-  .fc-extra{margin:-3px 0 7px 52px;}
-  .fc-extra .vt-sec{margin:0;}
-  .fc-extra.fc-dim{opacity:.5;}
+  /* 動画と、その1本に含める読み物（涙袋）を1つの枠にまとめる。枠線・緑・薄さは外側の枠が持つ */
+  .fc-group{flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; background:var(--card2);}
+  .fc-row .fc-group .st-item{border:0; background:none; opacity:1;}
+  .fc-past .fc-group, .fc-next .fc-group{opacity:.5;}
+  .fc-now .fc-group{border-color:var(--green); background:linear-gradient(135deg,#1c2733,#1b2e23);}
+  .fc-extra{padding:0 10px 10px;}
+  .fc-extra .vt-sec{margin:0; background:rgba(0,0,0,.18);}
   /* 発声トレーニング（読み物の手順） */
   .vt-min{font-size:.74rem; color:var(--sub); margin-left:8px; font-weight:600;}
   .vt-sec{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0;}
@@ -1342,13 +1346,13 @@
             if(i===st.idx){ var tm=document.createElement('div'); tm.className='fc-today'; tm.textContent='明日はこれ';
               body.insertBefore(tm, body.firstChild); }
           }
+          if(FACE_EXTRA[i]){                                   // その1本に含める読み物。動画と1つの枠にまとめる（今日の1本なら枠ごと緑）
+            var grp=document.createElement('div'); grp.className='fc-group';
+            var ex=document.createElement('div'); ex.className='vt fc-extra'; ex.innerHTML=FACE_EXTRA[i];
+            grp.appendChild(c); grp.appendChild(ex); c=grp;
+          }
           row.appendChild(left); row.appendChild(c);
           fbox.appendChild(row);
-          if(FACE_EXTRA[i]){                                   // その1本に含める読み物（番号の幅だけ下げて動画の真下に）
-            var ex=document.createElement('div');
-            ex.className='vt fc-extra'+(i===st.idx ? '' : ' fc-dim');
-            ex.innerHTML=FACE_EXTRA[i]; fbox.appendChild(ex);
-          }
         });
         var sy=document.createElement('div'); sy.className='fc-sync'+(syncState==='ng'||syncState==='off'?' ng':'');
         sy.textContent = syncState==='ok' ? '☁ iPhone・Mac 共有済み'
